@@ -1,0 +1,12 @@
+:root {
+  --hd-surface: #f8f9fa;
+}
+
+body {
+  background-color: var(--hd-surface);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.card {
+  border-radius: 0.75rem;
+}

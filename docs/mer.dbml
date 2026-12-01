@@ -1,0 +1,97 @@
+// Modelo Entidad-Relación (MER) — HelpDesk AI
+// Motor de base de datos objetivo: SQLite
+
+Project helpdesk_ai {
+  database_type: 'SQLite'
+  Note: 'Base de datos relacional local para el chatbot HelpDesk AI, base de conocimiento y trazabilidad de conversaciones.'
+}
+
+Table users {
+  id integer [pk, increment]
+  full_name varchar(120) [not null]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  role varchar(20) [not null, default: 'usuario', note: 'Valores permitidos: administrador | usuario']
+  is_active boolean [not null, default: true]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  Note: 'Usuarios del sistema con autenticación JWT y autorización por rol.'
+}
+
+Table categories {
+  id integer [pk, increment]
+  name varchar(100) [not null, unique]
+  description text
+  is_active boolean [not null, default: true]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  Note: 'Categorías temáticas para organizar las preguntas frecuentes.'
+}
+
+Table questions {
+  id integer [pk, increment]
+  category_id integer [not null]
+  title varchar(255) [not null, note: 'Texto principal de la pregunta frecuente']
+  keywords text [note: 'Palabras clave separadas por coma para búsqueda rápida']
+  is_active boolean [not null, default: true]
+  created_by integer
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  Note: 'Preguntas frecuentes principales indexadas por el motor local TF-IDF.'
+}
+
+Table alternative_questions {
+  id integer [pk, increment]
+  question_id integer [not null]
+  text varchar(255) [not null, note: 'Formulación alternativa de la pregunta principal']
+  created_at datetime [not null]
+
+  Note: 'Variantes semánticas asociadas a una pregunta frecuente para mejorar la coincidencia.'
+}
+
+Table answers {
+  id integer [pk, increment]
+  question_id integer [not null]
+  content text [not null]
+  is_primary boolean [not null, default: true]
+  is_active boolean [not null, default: true]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  Note: 'Respuestas registradas para las preguntas frecuentes de la base de conocimiento.'
+}
+
+Table conversations {
+  id integer [pk, increment]
+  user_id integer [not null]
+  title varchar(150) [not null]
+  status varchar(20) [not null, default: 'abierta', note: 'Valores permitidos: abierta | cerrada']
+  started_at datetime [not null]
+  ended_at datetime
+
+  Note: 'Sesiones de conversación iniciadas por los usuarios con el chatbot.'
+}
+
+Table messages {
+  id integer [pk, increment]
+  conversation_id integer [not null]
+  sender_type varchar(20) [not null, note: 'Valores permitidos: usuario | bot']
+  content text [not null]
+  matched_question_id integer [note: 'Pregunta coincidente cuando el remitente es bot']
+  confidence_score float [note: 'Puntuación de similitud entre 0.0 y 1.0']
+  created_at datetime [not null]
+
+  Note: 'Historial de mensajes intercambiados dentro de cada conversación.'
+}
+
+// Relaciones entre entidades
+Ref: categories.id < questions.category_id
+Ref: users.id < questions.created_by
+Ref: questions.id < alternative_questions.question_id
+Ref: questions.id < answers.question_id
+Ref: users.id < conversations.user_id
+Ref: conversations.id < messages.conversation_id
+Ref: questions.id < messages.matched_question_id
