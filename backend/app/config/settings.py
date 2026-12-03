@@ -1,6 +1,7 @@
 """Definición de configuraciones por entorno para HelpDesk AI."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]  # backend/
@@ -12,11 +13,14 @@ DEFAULT_SQLITE_PATH = INSTANCE_DIR / "helpdesk_ai.db"
 class BaseConfig:
     """Configuración base compartida por todos los entornos."""
 
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-helpdesk-ai")
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-jwt-secret-key-helpdesk-ai")
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-helpdesk-ai-2026-local")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-jwt-secret-key-helpdesk-ai-2026")
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     JSON_SORT_KEYS = False
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
+    CHATBOT_CONFIDENCE_THRESHOLD = float(os.getenv("CHATBOT_CONFIDENCE_THRESHOLD", "0.25"))
+    CHATBOT_SUGGESTION_THRESHOLD = float(os.getenv("CHATBOT_SUGGESTION_THRESHOLD", "0.10"))
 
 
 class DevelopmentConfig(BaseConfig):
@@ -35,7 +39,7 @@ class TestingConfig(BaseConfig):
     TESTING = True
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
-    JWT_SECRET_KEY = "test-jwt-secret"
+    JWT_SECRET_KEY = "test-jwt-secret-key-helpdesk-ai-2026"
 
 
 class ProductionConfig(BaseConfig):

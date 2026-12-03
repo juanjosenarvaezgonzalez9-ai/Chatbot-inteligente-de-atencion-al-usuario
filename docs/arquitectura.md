@@ -29,9 +29,9 @@ El motor inteligente del chatbot funcionará en tres niveles locales:
 
 ## 5. Plan de desarrollo por módulos (4 semanas)
 
-| Semana | Módulos objetivo |
-| :--- | :--- |
-| **Semana 1** | Estructura base + Autenticación (registro, login, JWT, hashing) y Usuarios/Roles |
-| **Semana 2** | Categorías, Preguntas frecuentes, Preguntas alternativas y Respuestas (CRUD completo) |
-| **Semana 3** | Motor local del Chatbot (palabras clave + TF-IDF/coseno), Conversaciones y Mensajes |
-| **Semana 4** | Dashboard con estadísticas, interfaz completa en español, pruebas integrales y documentación final |
+| Semana | Sprint | Enfoque y entregable |
+| :--- | :--- | :--- |
+| **Semana 1** | Sprint 1 | Estructura modular base, configuración, manejo de errores, documentación inicial (`SRS`, `Product Backlog`, `MER`) y diseño arquitectónico. |
+| **Semana 2** | Sprint 2 | Base de datos SQLite completa (7 tablas), autenticación JWT + hashing, autorización por roles, CRUDs completos, motor local TF-IDF/similitud coseno, dashboard API y documentación de endpoints. **Entregable: backend funcional y base de datos.** |
+| **Semana 3** | Sprint 3 | Construcción e integración completa del frontend en español (Bootstrap 5) con la API REST, validaciones y pruebas de integración. **Entregable: aplicación integrada.** |
+| **Semana 4** | Sprint 4 | Pruebas funcionales y de usabilidad, corrección de errores, preparación para despliegue y documentación final de sustentación. **Entregable: MVP funcionando.** |

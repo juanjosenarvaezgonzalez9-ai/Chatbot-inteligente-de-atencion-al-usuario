@@ -88,16 +88,38 @@ HELPDESK_AI/
 
 ## Ejecución del proyecto
 
-Con el entorno virtual activado:
+1. **Crear un usuario administrador inicial (opcional, recomendado la primera vez):**
+   ```powershell
+   python backend/create_admin.py
+   ```
+   *(También admite argumentos: `python backend/create_admin.py --name "Admin" --email "admin@ejemplo.com"`).*
 
-```powershell
-python backend/run.py
-```
+2. **Iniciar el servidor Flask:**
+   ```powershell
+   python backend/run.py
+   ```
 
 Luego abre tu navegador en:
 
-- **Interfaz web:** `http://127.0.0.1:5000`
+- **Interfaz principal:** `http://127.0.0.1:5000`
+- **Acceso / Registro:** `http://127.0.0.1:5000/pages/auth.html`
+- **Gestión de usuarios (Administrador):** `http://127.0.0.1:5000/pages/users.html`
+- **Gestión de categorías (Administrador):** `http://127.0.0.1:5000/pages/categories.html`
 - **Endpoint de estado:** `http://127.0.0.1:5000/api/health`
+
+### Endpoints implementados (Sprint 2 completo)
+
+Consulta la especificación detallada con cuerpos JSON, parámetros y respuestas en [`docs/endpoints.md`](docs/endpoints.md):
+
+- **Salud:** `GET /api/health`
+- **Autenticación:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- **Usuarios (`administrador`):** `GET|POST /api/users`, `GET|PUT|DELETE /api/users/<id>`
+- **Categorías:** `GET /api/categories`, `GET /api/categories/<id>`, `POST /api/categories`, `PUT|DELETE /api/categories/<id>`
+- **Preguntas y Alternativas:** `GET|POST /api/questions`, `GET|PUT|DELETE /api/questions/<id>`, `GET|POST /api/questions/<id>/alternatives`, `PUT|DELETE /api/alternatives/<id>`
+- **Respuestas:** `GET|POST /api/answers`, `GET|POST /api/questions/<id>/answers`, `GET|PUT|DELETE /api/answers/<id>`
+- **Chatbot local:** `POST /api/chatbot/ask`, `GET /api/chatbot/search`
+- **Conversaciones y Mensajes:** `GET|POST /api/conversations`, `GET /api/conversations/<id>`, `GET /api/conversations/<id>/messages`, `PATCH|PUT /api/conversations/<id>/close`
+- **Dashboard (`administrador`):** `GET /api/dashboard/stats`
 
 ---
 
@@ -111,7 +133,7 @@ pytest -v
 
 ## Hoja de ruta (4 semanas)
 
-1. **Semana 1:** Estructura base, configuración, manejo de errores + **Módulo de Usuarios, Roles y Autenticación (JWT + hashing)**.
-2. **Semana 2:** **Categorías, Preguntas frecuentes, Preguntas alternativas y Respuestas** (CRUD completo conectado a SQLite).
-3. **Semana 3:** **Motor local de Chatbot (palabras clave + TF-IDF + similitud coseno), Conversaciones y Mensajes**.
-4. **Semana 4:** **Dashboard con estadísticas**, validaciones finales, pruebas integrales y documentación académica.
+1. **Semana 1 (Sprint 1):** Estructura base, configuración inicial y documentación (`SRS`, `Product Backlog`, `MER`, `Arquitectura`).
+2. **Semana 2 (Sprint 2):** Base de datos SQLite (7 tablas), API REST completa, autenticación/autorización JWT, CRUDs, chatbot local TF-IDF/similitud coseno, dashboard API y documentación de endpoints.
+3. **Semana 3 (Sprint 3):** Desarrollo e integración completa del frontend en español (Bootstrap 5), validaciones y pruebas de integración.
+4. **Semana 4 (Sprint 4):** Pruebas funcionales y de usabilidad, corrección de errores, despliegue y sustentación del MVP.

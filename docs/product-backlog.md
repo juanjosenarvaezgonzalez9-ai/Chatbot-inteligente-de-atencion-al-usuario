@@ -39,12 +39,12 @@
 
 ## 4. Planificación por Sprints (4 semanas)
 
-| Semana | Sprint | Entregables principales |
+| Semana | Sprint | Actividades y entregable |
 | :--- | :--- | :--- |
-| **Semana 1** | Sprint 1 | Estructura inicial (`HU-01`), Autenticación JWT + hashing (`HU-02`, `HU-03`) y CRUD de Usuarios (`HU-04`). |
-| **Semana 2** | Sprint 2 | CRUD de Categorías (`HU-05`), Preguntas frecuentes (`HU-06`), Preguntas alternativas (`HU-07`) y Respuestas (`HU-08`). |
-| **Semana 3** | Sprint 3 | Motor local de Chatbot con palabras clave + TF-IDF/coseno (`HU-09`, `HU-10`), Conversaciones (`HU-11`) y Mensajes (`HU-12`). |
-| **Semana 4** | Sprint 4 | Dashboard estadístico (`HU-13`), integración completa del frontend (`HU-14`), pruebas integrales y documentación final (`HU-15`). |
+| **Semana 1** | Sprint 1 | Estructura base (`HU-01`), configuración inicial, especificación SRS, Product Backlog y modelo MER. |
+| **Semana 2** | Sprint 2 | Base de datos SQLite completa, API REST, autenticación/autorización (`HU-02`, `HU-03`), CRUDs (`HU-04` a `HU-08`), motor local del chatbot y conversaciones (`HU-09` a `HU-12`), API de dashboard (`HU-13`) y documentación de endpoints. **Entregable: backend funcional y base de datos.** |
+| **Semana 3** | Sprint 3 | Construcción de interfaces en español con Bootstrap 5, integración frontend-API, validaciones y pruebas de integración (`HU-14`). **Entregable: aplicación integrada.** |
+| **Semana 4** | Sprint 4 | Pruebas funcionales y de usabilidad, corrección de errores, despliegue y documentación de sustentación (`HU-15`). **Entregable: MVP funcionando.** |
 
 ## 5. Definición de Terminado (DoD)
 
