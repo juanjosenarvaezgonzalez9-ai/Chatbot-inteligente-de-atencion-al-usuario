@@ -15,23 +15,40 @@
   <body class="bg-light d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
-        <span class="navbar-brand fw-semibold mb-0 h1">HelpDesk AI</span>
-        <span class="badge text-bg-light text-primary">MVP — Fase Inicial</span>
+        <a class="navbar-brand fw-semibold mb-0 h1" href="/">HelpDesk AI</a>
+        <div id="navAuthActions" class="d-flex align-items-center gap-2 ms-auto">
+          <a href="/pages/auth.html" class="btn btn-light btn-sm text-primary fw-semibold">
+            Iniciar sesión
+          </a>
+        </div>
       </div>
     </nav>
 
     <main class="container my-5 flex-grow-1">
       <div class="row justify-content-center">
         <div class="col-lg-8">
-          <div class="card border-0 shadow-sm">
+          <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4 p-md-5">
-              <h1 class="h3 fw-bold mb-3">
-                Bienvenido a HelpDesk AI
-              </h1>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 fw-bold mb-0">Bienvenido a HelpDesk AI</h1>
+                <span class="badge text-bg-primary">Módulo 2 — Usuarios y Categorías</span>
+              </div>
               <p class="text-secondary mb-4">
                 Plataforma web modular de atención al usuario con base de conocimiento local,
                 búsqueda por palabras clave y similitud de texto sin depender de APIs externas de pago.
               </p>
+
+              <div id="sessionPanel" class="border rounded-3 p-3 bg-light mb-4">
+                <h2 class="h6 fw-semibold mb-2">Sesión actual</h2>
+                <p id="sessionInfo" class="mb-3 text-muted small">
+                  No has iniciado sesión. Inicia sesión o regístrate para acceder al sistema.
+                </p>
+                <div id="sessionButtons" class="d-flex flex-wrap gap-2">
+                  <a href="/pages/auth.html" class="btn btn-outline-primary btn-sm">
+                    Ir a iniciar sesión / registrarse
+                  </a>
+                </div>
+              </div>
 
               <div class="border rounded-3 p-3 bg-light mb-4">
                 <h2 class="h6 fw-semibold mb-2">Estado de conexión con el servidor</h2>

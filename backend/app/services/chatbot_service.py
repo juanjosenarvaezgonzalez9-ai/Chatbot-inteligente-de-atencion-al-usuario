@@ -1,0 +1,431 @@
+"""Motor local del Chatbot (palabras clave + TF-IDF + similitud coseno).
+
+Opera 100% de manera local con Scikit-learn y SQLite, sin APIs externas de pago.
+"""
+
+import re
+import unicodedata
+
+from flask import current_app
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+from app.extensions import db
+from app.models import (
+    SENDER_BOT,
+    SENDER_USER,
+    STATUS_CLOSED,
+    STATUS_OPEN,
+    Category,
+    Conversation,
+    Message,
+    Question,
+    User,
+)
+from app.services.conversation_service import get_conversation_by_id
+from app.utils.errors import APIError
+from app.utils.validators import validate_positive_int, validate_required_text
+
+SPANISH_STOPWORDS = {
+    "a",
+    "al",
+    "algo",
+    "ante",
+    "como",
+    "con",
+    "cual",
+    "cuales",
+    "cuando",
+    "de",
+    "del",
+    "donde",
+    "el",
+    "ella",
+    "en",
+    "es",
+    "esa",
+    "ese",
+    "eso",
+    "esta",
+    "este",
+    "esto",
+    "ha",
+    "hay",
+    "la",
+    "las",
+    "le",
+    "les",
+    "lo",
+    "los",
+    "me",
+    "mi",
+    "mis",
+    "no",
+    "nos",
+    "o",
+    "para",
+    "pero",
+    "por",
+    "puedo",
+    "que",
+    "se",
+    "si",
+    "sin",
+    "sobre",
+    "son",
+    "su",
+    "sus",
+    "te",
+    "tu",
+    "tus",
+    "un",
+    "una",
+    "unas",
+    "unos",
+    "y",
+    "yo",
+}
+
+FALLBACK_MESSAGE = (
+    "No encontré una respuesta exacta para tu consulta en la base de conocimiento. "
+    "Intenta reformular tu pregunta con palabras clave más específicas."
+)
+
+
+def normalize_text(text: str) -> str:
+    """Convierte a minúsculas, elimina tildes/signos y normaliza espacios."""
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    without_accents = "".join(
+        char for char in decomposed if not unicodedata.combining(char)
+    )
+    alphanumeric = re.sub(r"[^a-z0-9\s]", " ", without_accents)
+    return " ".join(alphanumeric.split())
+
+
+def _tokenize_for_matching(normalized_text: str) -> str:
+    """Filtra stopwords en español conservando respaldo si la cadena queda vacía."""
+    tokens = [
+        word
+        for word in normalized_text.split()
+        if word not in SPANISH_STOPWORDS and len(word) > 1
+    ]
+    return " ".join(tokens) if tokens else normalized_text
+
+
+def _load_active_candidates() -> list[dict]:
+    """Carga preguntas activas con categoría activa y al menos una respuesta activa."""
+    stmt = (
+        db.select(Question)
+        .join(Category, Question.category_id == Category.id)
+        .where(Question.is_active.is_(True), Category.is_active.is_(True))
+        .order_by(Question.id.asc())
+    )
+    questions = db.session.scalars(stmt).all()
+
+    candidates: list[dict] = []
+    for question in questions:
+        active_answers = [ans for ans in question.answers if ans.is_active]
+        if not active_answers:
+            continue
+
+        primary_answer = next(
+            (ans for ans in active_answers if ans.is_primary),
+            active_answers[0],
+        )
+
+        norm_title = normalize_text(question.title)
+        norm_alts = [normalize_text(alt.text) for alt in question.alternatives]
+        norm_keywords = [
+            normalize_text(kw)
+            for kw in question.keywords_list
+            if normalize_text(kw)
+        ]
+
+        search_docs = [_tokenize_for_matching(norm_title)]
+        for alt_text in norm_alts:
+            if alt_text:
+                search_docs.append(_tokenize_for_matching(alt_text))
+
+        combined_kw = " ".join([norm_title, *norm_keywords]).strip()
+        if combined_kw:
+            search_docs.append(_tokenize_for_matching(combined_kw))
+
+        candidates.append(
+            {
+                "question": question,
+                "answer": primary_answer,
+                "norm_title": norm_title,
+                "norm_alts": norm_alts,
+                "norm_keywords": norm_keywords,
+                "search_docs": [doc for doc in search_docs if doc],
+            }
+        )
+
+    return candidates
+
+
+def _compute_keyword_score(norm_query: str, norm_keywords: list[str]) -> float:
+    """Calcula la cobertura de palabras clave sobre la consulta normalizada."""
+    if not norm_keywords or not norm_query:
+        return 0.0
+
+    query_tokens = set(norm_query.split())
+    padded_query = f" {norm_query} "
+
+    matches = 0
+    for keyword in norm_keywords:
+        if f" {keyword} " in padded_query:
+            matches += 1
+            continue
+        kw_tokens = set(keyword.split())
+        if kw_tokens and kw_tokens.issubset(query_tokens):
+            matches += 1
+
+    if matches == 0:
+        return 0.0
+
+    denominator = min(len(norm_keywords), 2)
+    return min(1.0, matches / denominator)
+
+
+def _compute_tfidf_scores(tok_query: str, candidates: list[dict]) -> list[float]:
+    """Calcula la similitud coseno TF-IDF máxima por cada pregunta candidata."""
+    corpus: list[str] = []
+    doc_owner: list[int] = []
+
+    for idx, candidate in enumerate(candidates):
+        for doc in candidate["search_docs"]:
+            corpus.append(doc)
+            doc_owner.append(idx)
+
+    best_scores = [0.0] * len(candidates)
+    if not corpus or not tok_query:
+        return best_scores
+
+    try:
+        vectorizer = TfidfVectorizer(ngram_range=(1, 2))
+        matrix = vectorizer.fit_transform([*corpus, tok_query])
+    except ValueError:
+        return best_scores
+
+    similarities = cosine_similarity(matrix[-1], matrix[:-1])[0]
+    for doc_idx, sim in enumerate(similarities):
+        owner_idx = doc_owner[doc_idx]
+        score_val = float(sim)
+        if score_val > best_scores[owner_idx]:
+            best_scores[owner_idx] = score_val
+
+    return best_scores
+
+
+def evaluate_query(query_text: str) -> dict:
+    """Evalúa una consulta contra la base de conocimiento local sin persistir mensajes."""
+    norm_query = normalize_text(query_text)
+    candidates = _load_active_candidates()
+
+    confidence_threshold = float(
+        current_app.config.get("CHATBOT_CONFIDENCE_THRESHOLD", 0.25)
+    )
+    suggestion_threshold = float(
+        current_app.config.get("CHATBOT_SUGGESTION_THRESHOLD", 0.10)
+    )
+
+    if not norm_query or not candidates:
+        return {
+            "matched": False,
+            "best": None,
+            "confidence_score": 0.0,
+            "ranked": [],
+            "suggestions": [],
+        }
+
+    tok_query = _tokenize_for_matching(norm_query)
+    tfidf_scores = _compute_tfidf_scores(tok_query, candidates)
+
+    ranked: list[dict] = []
+    for idx, candidate in enumerate(candidates):
+        exact_match = (
+            norm_query == candidate["norm_title"]
+            or norm_query in candidate["norm_alts"]
+        )
+        if exact_match:
+            combined_score = 1.0
+        else:
+            tfidf_score = tfidf_scores[idx]
+            kw_score = _compute_keyword_score(norm_query, candidate["norm_keywords"])
+            combined_score = min(
+                1.0,
+                max(tfidf_score, 0.75 * tfidf_score + 0.35 * kw_score),
+            )
+
+        ranked.append(
+            {
+                "question": candidate["question"],
+                "answer": candidate["answer"],
+                "confidence_score": round(combined_score, 4),
+            }
+        )
+
+    ranked.sort(key=lambda item: item["confidence_score"], reverse=True)
+
+    best = ranked[0] if ranked else None
+    matched = bool(best and best["confidence_score"] >= confidence_threshold)
+
+    suggestions: list[dict] = []
+    for item in ranked:
+        if matched and item["question"].id == best["question"].id:
+            continue
+        if item["confidence_score"] >= suggestion_threshold:
+            suggestions.append(
+                {
+                    "question_id": item["question"].id,
+                    "title": item["question"].title,
+                    "category_name": (
+                        item["question"].category.name
+                        if item["question"].category
+                        else None
+                    ),
+                    "confidence_score": item["confidence_score"],
+                }
+            )
+        if len(suggestions) >= 3:
+            break
+
+    return {
+        "matched": matched,
+        "best": best if matched else None,
+        "confidence_score": best["confidence_score"] if best else 0.0,
+        "ranked": ranked,
+        "suggestions": suggestions,
+    }
+
+
+def search_knowledge_base(query_text: str, limit: int = 5) -> dict:
+    """Búsqueda inteligente directa sobre la base de conocimiento local."""
+    cleaned_query = validate_required_text(
+        query_text,
+        "q",
+        min_length=2,
+        max_length=500,
+    )
+    parsed_limit = validate_positive_int(limit, "limit")
+    if parsed_limit > 20:
+        raise APIError("El parámetro 'limit' no puede superar 20.", status_code=400)
+
+    evaluation = evaluate_query(cleaned_query)
+    suggestion_threshold = float(
+        current_app.config.get("CHATBOT_SUGGESTION_THRESHOLD", 0.10)
+    )
+
+    results = []
+    for item in evaluation["ranked"]:
+        if item["confidence_score"] < suggestion_threshold:
+            continue
+        question = item["question"]
+        results.append(
+            {
+                "question_id": question.id,
+                "title": question.title,
+                "category_id": question.category_id,
+                "category_name": question.category.name if question.category else None,
+                "answer": item["answer"].content,
+                "confidence_score": item["confidence_score"],
+            }
+        )
+        if len(results) >= parsed_limit:
+            break
+
+    return {
+        "query": cleaned_query,
+        "total": len(results),
+        "results": results,
+    }
+
+
+def _derive_conversation_title(message_text: str) -> str:
+    """Genera un título legible a partir del primer mensaje del usuario."""
+    single_line = " ".join(message_text.strip().split())
+    if len(single_line) <= 120:
+        return single_line
+    return f"{single_line[:117]}..."
+
+
+def ask_chatbot(acting_user: User, data: dict) -> dict:
+    """Procesa una consulta, persiste mensajes en SQLite y retorna la respuesta."""
+    message_text = validate_required_text(
+        data.get("message"),
+        "message",
+        min_length=2,
+        max_length=1000,
+        collapse_whitespace=False,
+    )
+
+    raw_conversation_id = data.get("conversation_id")
+    if raw_conversation_id is not None:
+        conversation_id = validate_positive_int(raw_conversation_id, "conversation_id")
+        conversation = get_conversation_by_id(conversation_id, acting_user)
+        if conversation.status == STATUS_CLOSED:
+            raise APIError(
+                "No puedes enviar mensajes a una conversación cerrada.",
+                status_code=400,
+            )
+    else:
+        conversation = Conversation(
+            user_id=acting_user.id,
+            title=_derive_conversation_title(message_text),
+            status=STATUS_OPEN,
+        )
+        db.session.add(conversation)
+        db.session.flush()
+
+    user_message = Message(
+        conversation_id=conversation.id,
+        sender_type=SENDER_USER,
+        content=message_text,
+    )
+    db.session.add(user_message)
+
+    evaluation = evaluate_query(message_text)
+    if evaluation["matched"]:
+        best = evaluation["best"]
+        bot_content = best["answer"].content
+        matched_question = best["question"]
+        matched_question_id = matched_question.id
+        confidence_score = best["confidence_score"]
+    else:
+        matched_question = None
+        matched_question_id = None
+        confidence_score = evaluation["confidence_score"]
+        bot_content = FALLBACK_MESSAGE
+
+    bot_message = Message(
+        conversation_id=conversation.id,
+        sender_type=SENDER_BOT,
+        content=bot_content,
+        matched_question_id=matched_question_id,
+        confidence_score=confidence_score,
+    )
+    db.session.add(bot_message)
+    db.session.commit()
+
+    return {
+        "conversation": conversation.to_dict(),
+        "user_message": user_message.to_dict(),
+        "bot_message": bot_message.to_dict(),
+        "matched": evaluation["matched"],
+        "confidence_score": confidence_score,
+        "matched_question": (
+            {
+                "id": matched_question.id,
+                "title": matched_question.title,
+                "category_name": (
+                    matched_question.category.name
+                    if matched_question.category
+                    else None
+                ),
+            }
+            if matched_question
+            else None
+        ),
+        "suggestions": evaluation["suggestions"],
+    }
