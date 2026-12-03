@@ -11,14 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const sessionButtons = document.getElementById("sessionButtons");
 
   function renderGuestSession() {
-    if (navAuthActions) {
-      navAuthActions.replaceChildren();
-      const loginLink = document.createElement("a");
-      loginLink.href = "/pages/auth.html";
-      loginLink.className = "btn btn-light btn-sm text-primary fw-semibold";
-      loginLink.textContent = "Iniciar sesión";
-      navAuthActions.appendChild(loginLink);
-    }
+    renderAdminNav("navAuthActions", "home", null);
 
     if (sessionInfo) {
       sessionInfo.textContent =
@@ -36,38 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderAuthenticatedSession(user) {
-    if (navAuthActions) {
-      navAuthActions.replaceChildren();
-
-      const badge = document.createElement("span");
-      badge.className = "badge text-bg-light text-primary";
-      badge.textContent = `${user.full_name} (${user.role})`;
-      navAuthActions.appendChild(badge);
-
-      if (user.role === "administrador") {
-        const usersLink = document.createElement("a");
-        usersLink.href = "/pages/users.html";
-        usersLink.className = "btn btn-light btn-sm text-primary fw-semibold";
-        usersLink.textContent = "Gestión de usuarios";
-        navAuthActions.appendChild(usersLink);
-
-        const categoriesLink = document.createElement("a");
-        categoriesLink.href = "/pages/categories.html";
-        categoriesLink.className = "btn btn-light btn-sm text-primary fw-semibold";
-        categoriesLink.textContent = "Gestión de categorías";
-        navAuthActions.appendChild(categoriesLink);
-      }
-
-      const logoutBtn = document.createElement("button");
-      logoutBtn.type = "button";
-      logoutBtn.className = "btn btn-outline-light btn-sm";
-      logoutBtn.textContent = "Cerrar sesión";
-      logoutBtn.addEventListener("click", () => {
-        clearSession();
-        renderGuestSession();
-      });
-      navAuthActions.appendChild(logoutBtn);
-    }
+    renderAdminNav("navAuthActions", "home", user, renderGuestSession);
 
     if (sessionInfo) {
       sessionInfo.textContent = `Sesión iniciada como ${user.full_name} (${user.email}) — Rol: ${user.role}.`;
@@ -76,18 +38,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (sessionButtons) {
       sessionButtons.replaceChildren();
 
+      const chatBtn = document.createElement("a");
+      chatBtn.href = "/pages/chat.html";
+      chatBtn.className = "btn btn-primary btn-sm";
+      chatBtn.textContent = "Abrir Chatbot";
+      sessionButtons.appendChild(chatBtn);
+
       if (user.role === "administrador") {
-        const manageBtn = document.createElement("a");
-        manageBtn.href = "/pages/users.html";
-        manageBtn.className = "btn btn-primary btn-sm";
-        manageBtn.textContent = "Abrir gestión de usuarios";
-        sessionButtons.appendChild(manageBtn);
+        const dashboardBtn = document.createElement("a");
+        dashboardBtn.href = "/pages/dashboard.html";
+        dashboardBtn.className = "btn btn-outline-primary btn-sm";
+        dashboardBtn.textContent = "Abrir Dashboard";
+        sessionButtons.appendChild(dashboardBtn);
+
+        const knowledgeBtn = document.createElement("a");
+        knowledgeBtn.href = "/pages/knowledge.html";
+        knowledgeBtn.className = "btn btn-outline-primary btn-sm";
+        knowledgeBtn.textContent = "Abrir base de conocimiento";
+        sessionButtons.appendChild(knowledgeBtn);
 
         const categoriesBtn = document.createElement("a");
         categoriesBtn.href = "/pages/categories.html";
         categoriesBtn.className = "btn btn-outline-primary btn-sm";
         categoriesBtn.textContent = "Abrir gestión de categorías";
         sessionButtons.appendChild(categoriesBtn);
+
+        const manageBtn = document.createElement("a");
+        manageBtn.href = "/pages/users.html";
+        manageBtn.className = "btn btn-outline-primary btn-sm";
+        manageBtn.textContent = "Abrir gestión de usuarios";
+        sessionButtons.appendChild(manageBtn);
       }
 
       const logoutBtn = document.createElement("button");

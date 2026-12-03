@@ -103,8 +103,11 @@ Luego abre tu navegador en:
 
 - **Interfaz principal:** `http://127.0.0.1:5000`
 - **Acceso / Registro:** `http://127.0.0.1:5000/pages/auth.html`
-- **Gestión de usuarios (Administrador):** `http://127.0.0.1:5000/pages/users.html`
+- **Chatbot e historial:** `http://127.0.0.1:5000/pages/chat.html`
+- **Dashboard estadístico (Administrador):** `http://127.0.0.1:5000/pages/dashboard.html`
+- **Base de conocimiento (Administrador):** `http://127.0.0.1:5000/pages/knowledge.html`
 - **Gestión de categorías (Administrador):** `http://127.0.0.1:5000/pages/categories.html`
+- **Gestión de usuarios (Administrador):** `http://127.0.0.1:5000/pages/users.html`
 - **Endpoint de estado:** `http://127.0.0.1:5000/api/health`
 
 ### Endpoints implementados (Sprint 2 completo)

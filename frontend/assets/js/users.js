@@ -5,8 +5,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const pageAlert = document.getElementById("pageAlert");
   const adminSection = document.getElementById("adminSection");
-  const userBadge = document.getElementById("currentUserBadge");
-  const logoutBtn = document.getElementById("logoutBtn");
   const usersTableBody = document.getElementById("usersTableBody");
   const filterForm = document.getElementById("filterForm");
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
@@ -40,11 +38,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     modalAlert.textContent = message;
   }
 
-  logoutBtn?.addEventListener("click", () => {
-    clearSession();
-    window.location.href = "/pages/auth.html";
-  });
-
   if (!getToken()) {
     window.location.href = "/pages/auth.html";
     return;
@@ -60,8 +53,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
-  userBadge.textContent = `${currentUser.full_name} (${currentUser.role})`;
-  userBadge.classList.remove("d-none");
+  renderAdminNav("navActions", "users", currentUser);
 
   if (currentUser.role !== "administrador") {
     showPageAlert(

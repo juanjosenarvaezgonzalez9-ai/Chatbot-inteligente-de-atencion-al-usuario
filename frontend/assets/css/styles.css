@@ -10,3 +10,63 @@ body {
 .card {
   border-radius: 0.75rem;
 }
+
+.keyword-badge {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.table-compact td,
+.table-compact th {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.knowledge-item-card {
+  border: 1px solid #e9ecef;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+}
+
+.preserve-lines {
+  white-space: pre-line;
+}
+
+.chat-messages-box {
+  height: 430px;
+  overflow-y: auto;
+  background-color: #f8f9fa;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.chat-bubble-user {
+  background-color: #0d6efd;
+  color: #ffffff;
+  margin-left: auto;
+}
+
+.chat-bubble-bot {
+  background-color: #ffffff;
+  color: #212529;
+  border: 1px solid #dee2e6;
+  margin-right: auto;
+}
+
+.conversation-list {
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}

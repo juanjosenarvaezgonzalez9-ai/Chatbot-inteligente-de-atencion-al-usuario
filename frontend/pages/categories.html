@@ -16,17 +16,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
         <a class="navbar-brand fw-semibold" href="/">HelpDesk AI</a>
-        <div class="d-flex align-items-center gap-2 ms-auto">
-          <span id="currentUserBadge" class="badge text-bg-light text-primary d-none"></span>
-          <a href="/" class="btn btn-outline-light btn-sm">Inicio</a>
-          <a href="/pages/users.html" class="btn btn-outline-light btn-sm">Usuarios</a>
-          <a href="/pages/categories.html" class="btn btn-light btn-sm text-primary fw-semibold">
-            Categorías
-          </a>
-          <button id="logoutBtn" type="button" class="btn btn-outline-light btn-sm">
-            Cerrar sesión
-          </button>
-        </div>
+        <div id="navActions" class="d-flex flex-wrap align-items-center gap-2 ms-auto"></div>
       </div>
     </nav>
 
@@ -175,6 +165,7 @@
       crossorigin="anonymous"
     ></script>
     <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/navbar.js"></script>
     <script src="/assets/js/categories.js"></script>
   </body>
 </html>

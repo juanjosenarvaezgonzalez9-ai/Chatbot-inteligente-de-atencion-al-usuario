@@ -16,10 +16,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function redirectByRole(user) {
     if (user?.role === "administrador") {
-      window.location.href = "/pages/users.html";
+      window.location.href = "/pages/dashboard.html";
       return;
     }
-    window.location.href = "/";
+    window.location.href = "/pages/chat.html";
   }
 
   if (getToken()) {

@@ -326,3 +326,13 @@ def test_answers_crud_primary_switching_and_validations(client, admin_headers):
         ).status_code
         == 404
     )
+
+
+def test_frontend_knowledge_page_and_assets_load(client):
+    """Verifica que la vista HTML y scripts de Base de Conocimiento carguen."""
+    page = client.get("/pages/knowledge.html")
+    assert page.status_code == 200
+    assert b"HelpDesk AI" in page.data
+
+    assert client.get("/assets/js/knowledge.js").status_code == 200
+    assert client.get("/assets/js/navbar.js").status_code == 200
