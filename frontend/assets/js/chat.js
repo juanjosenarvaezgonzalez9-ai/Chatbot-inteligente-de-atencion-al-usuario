@@ -11,7 +11,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const quickSearchForm = document.getElementById("quickSearchForm");
   const quickSearchInput = document.getElementById("quickSearchInput");
   const quickSearchBtn = document.getElementById("quickSearchBtn");
+  const recentSearchesSection = document.getElementById("recentSearchesSection");
+  const recentSearchesList = document.getElementById("recentSearchesList");
+  const clearRecentSearchesBtn = document.getElementById("clearRecentSearchesBtn");
   const searchResultsList = document.getElementById("searchResultsList");
+
+  const RECENT_SEARCHES_KEY = "helpdesk_recent_searches";
 
   const chatHeaderTitle = document.getElementById("chatHeaderTitle");
   const chatStatusBadge = document.getElementById("chatStatusBadge");
@@ -23,6 +28,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   const chatForm = document.getElementById("chatForm");
   const chatMessageInput = document.getElementById("chatMessageInput");
   const sendMessageBtn = document.getElementById("sendMessageBtn");
+  const chatImageInput = document.getElementById("chatImageInput");
+  const attachImageBtn = document.getElementById("attachImageBtn");
+  const chatImagePreviewBar = document.getElementById("chatImagePreviewBar");
+  const chatImagePreviewThumb = document.getElementById("chatImagePreviewThumb");
+  const chatImagePreviewName = document.getElementById("chatImagePreviewName");
+  const clearChatImageBtn = document.getElementById("clearChatImageBtn");
+
+  let pendingImage = null;
 
   let currentUser = null;
   let activeConversation = null;
@@ -148,8 +161,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function updateChatHeaderState() {
     if (!activeConversation) {
       chatHeaderTitle.textContent = "HelpDesk AI";
-      chatStatusBadge.className = "badge text-bg-secondary mt-1";
-      chatStatusBadge.textContent = "Sin iniciar";
+      chatStatusBadge.className = "badge text-bg-secondary mt-1 d-none";
+      chatStatusBadge.textContent = "";
       closeConversationBtn.classList.add("d-none");
       closedConversationNotice.classList.add("d-none");
       chatMessageInput.disabled = false;
@@ -293,10 +306,62 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function clearPendingImage() {
+    pendingImage = null;
+    if (chatImageInput) {
+      chatImageInput.value = "";
+    }
+    if (chatImagePreviewBar) {
+      chatImagePreviewBar.classList.add("d-none");
+      chatImagePreviewBar.classList.remove("d-flex");
+    }
+    if (chatImagePreviewThumb) {
+      chatImagePreviewThumb.src = "";
+    }
+  }
+
+  if (attachImageBtn && chatImageInput) {
+    attachImageBtn.addEventListener("click", () => chatImageInput.click());
+    chatImageInput.addEventListener("change", () => {
+      const file = chatImageInput.files && chatImageInput.files[0];
+      if (!file) {
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showAlert("La imagen no puede superar 5 MB.");
+        clearPendingImage();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImage = {
+          dataUrl: String(reader.result || ""),
+          mimeType: file.type || "image/png",
+          name: file.name,
+        };
+        if (chatImagePreviewThumb) {
+          chatImagePreviewThumb.src = pendingImage.dataUrl;
+        }
+        if (chatImagePreviewName) {
+          chatImagePreviewName.textContent = file.name;
+        }
+        if (chatImagePreviewBar) {
+          chatImagePreviewBar.classList.remove("d-none");
+          chatImagePreviewBar.classList.add("d-flex");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (clearChatImageBtn) {
+    clearChatImageBtn.addEventListener("click", clearPendingImage);
+  }
+
   async function sendMessageToChatbot(rawMessage) {
     const message = rawMessage.trim();
-    if (message.length < 2) {
-      showAlert("Escribe una consulta de al menos 2 caracteres.");
+    if (!pendingImage && message.length < 2) {
+      showAlert("Escribe una consulta de al menos 2 caracteres o adjunta una imagen.");
       return;
     }
 
@@ -305,9 +370,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     chatMessageInput.disabled = true;
 
     const payload = { message };
+    if (pendingImage) {
+      payload.image_base64 = pendingImage.dataUrl;
+      payload.image_mime_type = pendingImage.mimeType;
+    }
     if (activeConversation) {
       payload.conversation_id = activeConversation.id;
     }
+
+    const sentImagePreview = pendingImage ? pendingImage.dataUrl : null;
 
     try {
       const isNew = !activeConversation;
@@ -323,10 +394,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (isNew) {
         chatMessagesBox.replaceChildren();
       }
+      if (sentImagePreview) {
+        const imgBubble = document.createElement("div");
+        imgBubble.className = "chat-bubble chat-bubble-user";
+        const imgEl = document.createElement("img");
+        imgEl.src = sentImagePreview;
+        imgEl.alt = "Imagen enviada al asistente";
+        imgEl.style.maxWidth = "220px";
+        imgEl.style.borderRadius = "0.75rem";
+        imgEl.className = "d-block mb-1";
+        imgBubble.appendChild(imgEl);
+        chatMessagesBox.appendChild(imgBubble);
+      }
       appendMessageBubble(data.user_message);
       appendMessageBubble(data.bot_message);
       renderSuggestions(data.suggestions || []);
 
+      clearPendingImage();
       chatMessageInput.value = "";
       chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
       await loadConversations();
@@ -424,6 +508,83 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  function getRecentSearches() {
+    try {
+      const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderRecentSearches() {
+    if (!recentSearchesSection || !recentSearchesList) {
+      return;
+    }
+    const items = getRecentSearches();
+    recentSearchesList.replaceChildren();
+    if (!items.length) {
+      recentSearchesSection.classList.add("d-none");
+      return;
+    }
+
+    items.forEach((term) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill";
+      btn.textContent = term;
+      btn.addEventListener("click", () => {
+        if (quickSearchInput) {
+          quickSearchInput.value = term;
+        }
+        runQuickSearch(term);
+      });
+      recentSearchesList.appendChild(btn);
+    });
+    recentSearchesSection.classList.remove("d-none");
+  }
+
+  function saveRecentSearch(term) {
+    const cleaned = term.trim();
+    if (cleaned.length < 2) {
+      return;
+    }
+    const filtered = getRecentSearches().filter(
+      (item) => item.toLowerCase() !== cleaned.toLowerCase()
+    );
+    const updated = [cleaned, ...filtered].slice(0, 8);
+    localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+    renderRecentSearches();
+  }
+
+  async function runQuickSearch(query) {
+    if (!quickSearchBtn || !searchResultsList) {
+      return;
+    }
+    hideAlert();
+    quickSearchBtn.disabled = true;
+    try {
+      const resp = await apiRequest(
+        `/chatbot/search?q=${encodeURIComponent(query)}&limit=5`,
+        { method: "GET" }
+      );
+      saveRecentSearch(query);
+      renderSearchResults(resp.data?.results || []);
+    } catch (error) {
+      showAlert(error.message);
+    } finally {
+      quickSearchBtn.disabled = false;
+    }
+  }
+
+  if (clearRecentSearchesBtn) {
+    clearRecentSearchesBtn.addEventListener("click", () => {
+      localStorage.removeItem(RECENT_SEARCHES_KEY);
+      renderRecentSearches();
+    });
+  }
+
   if (quickSearchForm && quickSearchInput && quickSearchBtn && searchResultsList) {
     quickSearchForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -432,23 +593,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         showAlert("Ingresa al menos 2 caracteres para buscar.");
         return;
       }
-
-      hideAlert();
-      quickSearchBtn.disabled = true;
-      try {
-        const resp = await apiRequest(
-          `/chatbot/search?q=${encodeURIComponent(query)}&limit=5`,
-          { method: "GET" }
-        );
-        renderSearchResults(resp.data?.results || []);
-      } catch (error) {
-        showAlert(error.message);
-      } finally {
-        quickSearchBtn.disabled = false;
-      }
+      await runQuickSearch(query);
     });
   }
 
+  renderRecentSearches();
   resetToNewConversation();
   await loadConversations();
 });

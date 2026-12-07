@@ -155,10 +155,82 @@ function openSettingsModal(user) {
 
   header.append(titleWrap, closeBtn);
 
-  // Cuerpo
+  // Pestañas de Configuración: General | Modificaciones | Correo
+  const tabsNav = document.createElement("div");
+  tabsNav.className = "nav nav-pills nav-fill gap-2 px-3 pt-3";
+  tabsNav.setAttribute("role", "tablist");
+
   const body = document.createElement("div");
   body.className = "hd-settings-body";
 
+  const tabGeneral = document.createElement("div");
+  const tabModificaciones = document.createElement("div");
+  tabModificaciones.className = "d-none";
+  const tabCorreo = document.createElement("div");
+  tabCorreo.className = "d-none";
+
+  const tabConfigs = [
+    { key: "general", label: "General", pane: tabGeneral },
+    { key: "modificaciones", label: "Modificaciones", pane: tabModificaciones },
+    { key: "correo", label: "Correo", pane: tabCorreo },
+  ];
+  const tabButtons = [];
+
+  function activateSettingsTab(activeKey) {
+    tabConfigs.forEach((cfg, idx) => {
+      const isActive = cfg.key === activeKey;
+      cfg.pane.classList.toggle("d-none", !isActive);
+      tabButtons[idx].className = `nav-link py-1 px-2 small fw-semibold ${
+        isActive ? "active" : ""
+      }`;
+      tabButtons[idx].setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+  }
+
+  tabConfigs.forEach((cfg, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `nav-link py-1 px-2 small fw-semibold ${idx === 0 ? "active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+    btn.textContent = cfg.label;
+    btn.addEventListener("click", () => activateSettingsTab(cfg.key));
+    tabButtons.push(btn);
+    tabsNav.appendChild(btn);
+  });
+
+  // --- APARTADO 1: GENERAL ---
+  const infoGroup = document.createElement("div");
+  infoGroup.className = "hd-settings-group";
+  const infoTitle = document.createElement("div");
+  infoTitle.className = "hd-settings-group-title";
+  infoTitle.textContent = "Información general y seguridad";
+
+  const infoList = document.createElement("div");
+  infoList.className = "small d-flex flex-column gap-2";
+
+  const rows = [
+    ["Usuario", user ? user.full_name : "Invitado (sin sesión)"],
+    ["Rol", user ? user.role : "No autenticado"],
+    ["Motor de IA", "Google Gemini"],
+    ["Protección activa", "Filtro de seguridad HelpDesk AI"],
+  ];
+  rows.forEach(([k, v]) => {
+    const row = document.createElement("div");
+    row.className = "d-flex justify-content-between gap-2";
+    const keyEl = document.createElement("span");
+    keyEl.className = "text-muted";
+    keyEl.textContent = `${k}:`;
+    const valEl = document.createElement("span");
+    valEl.className = "fw-semibold text-end";
+    valEl.textContent = v;
+    row.append(keyEl, valEl);
+    infoList.appendChild(row);
+  });
+  infoGroup.append(infoTitle, infoList);
+  tabGeneral.appendChild(infoGroup);
+
+  // --- APARTADO 2: MODIFICACIONES ---
   // 1. Apariencia (Tema)
   const themeGroup = document.createElement("div");
   themeGroup.className = "hd-settings-group";
@@ -267,38 +339,45 @@ function openSettingsModal(user) {
   );
 
   prefGroup.append(prefTitle, splashToggle.wrapper, timestampsToggle.wrapper, motionToggle.wrapper);
+  tabModificaciones.append(themeGroup, fontGroup, prefGroup);
 
-  // 4. Cuenta y seguridad
-  const infoGroup = document.createElement("div");
-  infoGroup.className = "hd-settings-group";
-  const infoTitle = document.createElement("div");
-  infoTitle.className = "hd-settings-group-title";
-  infoTitle.textContent = "Cuenta y seguridad del asistente";
+  // --- APARTADO 3: CORREO ---
+  const emailGroup = document.createElement("div");
+  emailGroup.className = "hd-settings-group";
+  const emailTitle = document.createElement("div");
+  emailTitle.className = "hd-settings-group-title";
+  emailTitle.textContent = "Correo de la cuenta";
 
-  const infoList = document.createElement("div");
-  infoList.className = "small d-flex flex-column gap-1";
+  const emailBox = document.createElement("div");
+  emailBox.className = "small d-flex flex-column gap-2";
 
-  const rows = [
-    ["Usuario", user ? `${user.full_name} (${user.email})` : "Invitado (sin sesión)"],
-    ["Rol", user ? user.role : "No autenticado"],
-    ["Motor de IA", "Google Gemini + Respaldo local TF-IDF"],
-    ["Protección activa", "Bloqueo de autolesión, peligro y pornografía"],
-  ];
-  rows.forEach(([k, v]) => {
-    const row = document.createElement("div");
-    row.className = "d-flex justify-content-between gap-2";
-    const keyEl = document.createElement("span");
-    keyEl.className = "text-muted";
-    keyEl.textContent = `${k}:`;
-    const valEl = document.createElement("span");
-    valEl.className = "fw-semibold text-end";
-    valEl.textContent = v;
-    row.append(keyEl, valEl);
-    infoList.appendChild(row);
-  });
-  infoGroup.append(infoTitle, infoList);
+  const emailValue = document.createElement("div");
+  emailValue.className = "fw-semibold fs-6";
+  emailValue.textContent = user?.email || "No has iniciado sesión";
 
-  body.append(themeGroup, fontGroup, prefGroup, infoGroup);
+  const statusRow = document.createElement("div");
+  statusRow.className = "d-flex justify-content-between gap-2";
+  const statusKey = document.createElement("span");
+  statusKey.className = "text-muted";
+  statusKey.textContent = "Estado:";
+  const statusVal = document.createElement("span");
+  statusVal.className = "fw-semibold text-end";
+  statusVal.textContent = user ? "Sesión verificada" : "Sin sesión";
+  statusRow.append(statusKey, statusVal);
+
+  emailBox.append(emailValue, statusRow);
+  emailGroup.append(emailTitle, emailBox);
+
+  if (!user) {
+    const loginHint = document.createElement("a");
+    loginHint.href = "/pages/auth.html";
+    loginHint.className = "btn btn-primary btn-sm mt-2";
+    loginHint.textContent = "Iniciar sesión o registrarse";
+    emailGroup.appendChild(loginHint);
+  }
+  tabCorreo.appendChild(emailGroup);
+
+  body.append(tabGeneral, tabModificaciones, tabCorreo);
 
   // Pie
   const footer = document.createElement("div");
@@ -326,7 +405,7 @@ function openSettingsModal(user) {
   doneBtn.addEventListener("click", closeModal);
 
   footer.append(resetBtn, doneBtn);
-  panel.append(header, body, footer);
+  panel.append(header, tabsNav, body, footer);
   backdrop.appendChild(panel);
   document.body.appendChild(backdrop);
 }
@@ -409,7 +488,7 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
       homeBtn.className = "btn btn-primary btn-sm fw-semibold hd-nav-pill";
       homeBtn.textContent = "← Volver a inicio";
       homeBtn.addEventListener("click", () => {
-        navigateWithLoadingScreen("/", "Volviendo al inicio...");
+        window.location.href = "/";
       });
       topContainer.appendChild(homeBtn);
     }

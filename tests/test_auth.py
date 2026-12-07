@@ -129,3 +129,36 @@ def test_me_requires_valid_active_user_token(client, regular_user, user_headers)
 
     deactivated_resp = client.get("/api/auth/me", headers=user_headers)
     assert deactivated_resp.status_code == 401
+
+
+def test_forgot_and_reset_password_flow(client):
+    """Permite solicitar recuperación de contraseña y restablecerla con el token emitido."""
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Usuario Recuperación",
+            "email": "recuperar@helpdesk.local",
+            "password": "Password123",
+        },
+    )
+    assert reg.status_code == 201
+
+    forgot = client.post(
+        "/api/auth/forgot-password",
+        json={"email": "recuperar@helpdesk.local"},
+    )
+    assert forgot.status_code == 200
+    reset_token = forgot.get_json()["data"]["reset_token"]
+    assert reset_token
+
+    reset = client.post(
+        "/api/auth/reset-password",
+        json={"token": reset_token, "new_password": "NewPassword456"},
+    )
+    assert reset.status_code == 200
+
+    login_new = client.post(
+        "/api/auth/login",
+        json={"email": "recuperar@helpdesk.local", "password": "NewPassword456"},
+    )
+    assert login_new.status_code == 200

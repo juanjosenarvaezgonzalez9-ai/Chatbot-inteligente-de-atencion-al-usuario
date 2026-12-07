@@ -317,7 +317,13 @@ def test_chatbot_uses_gemini_response_when_available(
     _seed_knowledge_base(client, admin_headers)
     captured = {}
 
-    def fake_gemini(user_message, history=None, knowledge_context=None):
+    def fake_gemini(
+        user_message,
+        history=None,
+        knowledge_context=None,
+        image_bytes=None,
+        image_mime_type=None,
+    ):
         captured["user_message"] = user_message
         captured["history"] = history
         captured["knowledge_context"] = knowledge_context

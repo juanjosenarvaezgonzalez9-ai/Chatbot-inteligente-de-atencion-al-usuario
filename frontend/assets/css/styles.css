@@ -1521,6 +1521,97 @@ html.hd-hide-timestamps .chat-bubble .small {
 }
 
 /* =========================================================
+   ECC Design-Engineering Polish (Micro-interacciones, Focus, Scrollbar)
+   ========================================================= */
+.btn:not(:disabled) {
+  transition: transform 120ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.btn:active:not(:disabled),
+.hd-menu-trigger:active,
+.hd-sidebar-close:active {
+  transform: scale(0.97);
+}
+
+:focus-visible {
+  outline: 2px solid var(--hd-primary);
+  outline-offset: 2px;
+}
+
+.kpi-value,
+.badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-messages-box::-webkit-scrollbar,
+.hd-sidebar-conversation-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages-box::-webkit-scrollbar-thumb,
+.hd-sidebar-conversation-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+.chat-messages-box::-webkit-scrollbar-thumb:hover,
+.hd-sidebar-conversation-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.6);
+}
+
+/* =========================================================
+   ECC Trust & Comfort Redesign (Comodidad, Calma y Confianza)
+   ========================================================= */
+body {
+  line-height: 1.6;
+}
+
+.card {
+  border-radius: 1.15rem;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+
+main .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="dark"] main .card:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+.hd-step-card {
+  border-top: 3px solid var(--hd-teal) !important;
+}
+
+.hd-step-card.step-cobalt {
+  border-top-color: var(--hd-primary) !important;
+}
+
+.hd-step-card.step-amber {
+  border-top-color: var(--hd-amber) !important;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.7rem;
+  padding: 0.58rem 0.9rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.chat-bubble {
+  line-height: 1.55;
+  border-radius: 1.15rem;
+  padding: 0.95rem 1.15rem;
+}
+
+/* =========================================================
    Pantalla de Carga entre Vistas
    ========================================================= */
 .hd-nav-loader {

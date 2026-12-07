@@ -52,7 +52,7 @@
             <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
               <div>
                 <h1 id="chatHeaderTitle" class="h5 fw-bold mb-0">HelpDesk AI</h1>
-                <span id="chatStatusBadge" class="badge text-bg-secondary mt-1">Sin iniciar</span>
+                <span id="chatStatusBadge" class="badge text-bg-secondary mt-1 d-none"></span>
               </div>
               <button
                 id="closeConversationBtn"
@@ -76,15 +76,48 @@
                 <strong>+ Nueva conversación</strong> para iniciar otra consulta.
               </div>
 
+              <div id="chatImagePreviewBar" class="d-none align-items-center justify-content-between gap-2 p-2 border rounded bg-light">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                  <img
+                    id="chatImagePreviewThumb"
+                    src=""
+                    alt="Vista previa de imagen adjunta"
+                    style="width: 42px; height: 42px; object-fit: cover; border-radius: 8px;"
+                  />
+                  <span id="chatImagePreviewName" class="small text-muted text-truncate"></span>
+                </div>
+                <button
+                  id="clearChatImageBtn"
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm py-0 px-2"
+                  aria-label="Quitar imagen adjunta"
+                >
+                  ✕
+                </button>
+              </div>
+
               <form id="chatForm" class="d-flex gap-2 mt-auto" novalidate>
+                <input
+                  type="file"
+                  id="chatImageInput"
+                  class="d-none"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                />
+                <button
+                  id="attachImageBtn"
+                  type="button"
+                  class="btn btn-outline-secondary px-3"
+                  title="Adjuntar imagen para analizar con Gemini"
+                  aria-label="Adjuntar imagen"
+                >
+                  📷
+                </button>
                 <input
                   type="text"
                   id="chatMessageInput"
                   class="form-control"
-                  placeholder="Escribe tu pregunta aquí..."
-                  minlength="2"
+                  placeholder="Escribe tu pregunta o adjunta una imagen..."
                   maxlength="1000"
-                  required
                 />
                 <button id="sendMessageBtn" type="submit" class="btn btn-primary px-4">
                   Enviar
@@ -114,6 +147,19 @@
                   Buscar
                 </button>
               </form>
+              <div id="recentSearchesSection" class="mb-3 d-none">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small text-muted fw-semibold">Últimas búsquedas</span>
+                  <button
+                    id="clearRecentSearchesBtn"
+                    type="button"
+                    class="btn btn-link btn-sm p-0 text-decoration-none text-muted"
+                  >
+                    Limpiar
+                  </button>
+                </div>
+                <div id="recentSearchesList" class="d-flex flex-wrap gap-1"></div>
+              </div>
               <div id="searchResultsList" class="d-flex flex-column gap-2">
                 <p class="text-muted small mb-0">
                   Consulta directamente la base de conocimiento local mediante palabras clave y similitud TF-IDF.

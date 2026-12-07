@@ -3,6 +3,8 @@
 Opera 100% de manera local con Scikit-learn y SQLite, sin APIs externas de pago.
 """
 
+import base64
+import binascii
 import re
 import unicodedata
 
@@ -370,15 +372,55 @@ def _derive_conversation_title(message_text: str) -> str:
     return f"{single_line[:117]}..."
 
 
+ALLOWED_IMAGE_MIMES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _parse_optional_image(data: dict) -> tuple[bytes | None, str | None]:
+    """Valida y decodifica una imagen opcional enviada en base64."""
+    raw_b64 = data.get("image_base64")
+    if not raw_b64:
+        return None, None
+    if not isinstance(raw_b64, str):
+        raise APIError("El formato de la imagen es inválido.", status_code=400)
+
+    mime_type = (data.get("image_mime_type") or "").strip().lower()
+    if raw_b64.startswith("data:") and ";base64," in raw_b64:
+        header, raw_b64 = raw_b64.split(";base64,", 1)
+        if not mime_type:
+            mime_type = header.replace("data:", "", 1).strip().lower()
+
+    if mime_type not in ALLOWED_IMAGE_MIMES:
+        raise APIError(
+            "Formato de imagen no soportado. Usa PNG, JPG, WEBP o GIF.",
+            status_code=400,
+        )
+
+    try:
+        image_bytes = base64.b64decode(raw_b64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise APIError("La imagen enviada no es un base64 válido.", status_code=400) from exc
+
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise APIError("La imagen no puede superar 5 MB.", status_code=400)
+
+    return image_bytes, mime_type
+
+
 def ask_chatbot(acting_user: User, data: dict) -> dict:
-    """Procesa una consulta, persiste mensajes en SQLite y retorna la respuesta."""
-    message_text = validate_required_text(
-        data.get("message"),
-        "message",
-        min_length=2,
-        max_length=1000,
-        collapse_whitespace=False,
-    )
+    """Procesa una consulta (texto y/o imagen), persiste mensajes en SQLite y retorna la respuesta."""
+    image_bytes, image_mime_type = _parse_optional_image(data)
+    raw_message = data.get("message")
+    if image_bytes and (not isinstance(raw_message, str) or not raw_message.strip()):
+        message_text = "Analiza esta imagen y explícame qué observas o cómo puedes ayudarme."
+    else:
+        message_text = validate_required_text(
+            raw_message,
+            "message",
+            min_length=2,
+            max_length=1000,
+            collapse_whitespace=False,
+        )
 
     raw_conversation_id = data.get("conversation_id")
     if raw_conversation_id is not None:
@@ -448,6 +490,8 @@ def ask_chatbot(acting_user: User, data: dict) -> dict:
         user_message=message_text,
         history=recent_history,
         knowledge_context=knowledge_context,
+        image_bytes=image_bytes,
+        image_mime_type=image_mime_type,
     )
 
     if evaluation["matched"]:

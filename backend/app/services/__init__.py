@@ -7,7 +7,12 @@ from .answer_service import (
     list_answers,
     update_answer,
 )
-from .auth_service import login_user, register_user
+from .auth_service import (
+    login_user,
+    register_user,
+    request_password_reset,
+    reset_password_with_token,
+)
 from .category_service import (
     create_category,
     deactivate_category,
@@ -72,6 +77,8 @@ __all__ = [
     "list_users",
     "login_user",
     "register_user",
+    "request_password_reset",
+    "reset_password_with_token",
     "search_knowledge_base",
     "update_alternative",
     "update_answer",

@@ -98,6 +98,8 @@ def generate_gemini_response(
     user_message: str,
     history: list[dict] | None = None,
     knowledge_context: list[dict] | None = None,
+    image_bytes: bytes | None = None,
+    image_mime_type: str | None = None,
 ) -> str | None:
     """Genera una respuesta con Gemini o retorna None si no está configurado o falla."""
     if not is_gemini_configured():
@@ -145,9 +147,16 @@ def generate_gemini_response(
                 threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
             ),
         ]
+        contents_payload: list | str = full_prompt
+        if image_bytes and image_mime_type:
+            contents_payload = [
+                types.Part.from_bytes(data=image_bytes, mime_type=image_mime_type),
+                full_prompt,
+            ]
+
         response = client.models.generate_content(
             model=model_name,
-            contents=full_prompt,
+            contents=contents_payload,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 temperature=0.4,

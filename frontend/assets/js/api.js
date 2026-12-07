@@ -101,6 +101,26 @@ function ensureBrandFavicon() {
   }
 }
 
+function redirectToHomeOnReload() {
+  try {
+    const path = window.location.pathname;
+    if (path === "/" || path === "/index.html") {
+      return;
+    }
+    const navEntries = performance.getEntriesByType("navigation");
+    const isReload =
+      navEntries && navEntries.length > 0
+        ? navEntries[0].type === "reload"
+        : performance.navigation && performance.navigation.type === 1;
+    if (isReload) {
+      window.location.replace("/");
+    }
+  } catch {
+    // Ignorar si el navegador no soporta Navigation Timing
+  }
+}
+
+redirectToHomeOnReload();
 applyTheme(getTheme());
 applyUserSettings(getUserSettings());
 
