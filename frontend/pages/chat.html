@@ -23,31 +23,79 @@
     <main class="container my-4 flex-grow-1">
       <div id="pageAlert" class="alert d-none" role="alert"></div>
 
+      <!-- Panel de historial y nueva conversación (se monta automáticamente en el menú lateral) -->
+      <div id="chatHistoryPanel" class="hd-sidebar-history d-none">
+        <button id="newConversationBtn" type="button" class="btn btn-primary btn-sm w-100 hd-sidebar-new-chat">
+          + Nueva conversación
+        </button>
+
+        <div class="hd-sidebar-history-header">
+          <span class="hd-sidebar-section-title">Historial de Conversaciones</span>
+          <select
+            id="conversationStatusFilter"
+            class="form-select form-select-sm hd-sidebar-select"
+            aria-label="Filtrar conversaciones por estado"
+          >
+            <option value="">Todas</option>
+            <option value="abierta">Abiertas</option>
+            <option value="cerrada">Cerradas</option>
+          </select>
+        </div>
+
+        <div id="conversationsList" class="list-group list-group-flush hd-sidebar-conversation-list"></div>
+      </div>
+
       <div class="row g-4">
-        <!-- Columna izquierda: Conversaciones + Búsqueda inteligente -->
-        <div class="col-lg-4 d-flex flex-column gap-4">
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-              <h1 class="h6 fw-bold mb-0">Historial de Conversaciones</h1>
-              <button id="newConversationBtn" type="button" class="btn btn-primary btn-sm">
-                Nueva
+        <!-- Ventana principal de chat -->
+        <div class="col-lg-8">
+          <div class="card h-100 d-flex flex-column">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+              <div>
+                <h1 id="chatHeaderTitle" class="h5 fw-bold mb-0">HelpDesk AI</h1>
+                <span id="chatStatusBadge" class="badge text-bg-secondary mt-1">Sin iniciar</span>
+              </div>
+              <button
+                id="closeConversationBtn"
+                type="button"
+                class="btn btn-outline-danger btn-sm d-none"
+              >
+                Cerrar conversación
               </button>
             </div>
-            <div class="card-body">
-              <div class="mb-3">
-                <label for="conversationStatusFilter" class="form-label small text-muted mb-1">
-                  Filtrar por estado
-                </label>
-                <select id="conversationStatusFilter" class="form-select form-select-sm">
-                  <option value="">Todas</option>
-                  <option value="abierta">Abiertas</option>
-                  <option value="cerrada">Cerradas</option>
-                </select>
+
+            <div class="card-body p-4 d-flex flex-column gap-3">
+              <div id="chatMessagesBox" class="chat-messages-box d-flex flex-column gap-3"></div>
+
+              <div id="suggestionsContainer" class="d-none">
+                <p class="small text-muted fw-semibold mb-2">Preguntas relacionadas sugeridas:</p>
+                <div id="suggestionsList" class="d-flex flex-wrap gap-2"></div>
               </div>
-              <div id="conversationsList" class="list-group list-group-flush conversation-list"></div>
+
+              <div id="closedConversationNotice" class="alert alert-secondary py-2 small d-none mb-0">
+                Esta conversación está cerrada. Abre el menú lateral (<strong>☰</strong>) y haz clic en
+                <strong>+ Nueva conversación</strong> para iniciar otra consulta.
+              </div>
+
+              <form id="chatForm" class="d-flex gap-2 mt-auto" novalidate>
+                <input
+                  type="text"
+                  id="chatMessageInput"
+                  class="form-control"
+                  placeholder="Escribe tu pregunta aquí..."
+                  minlength="2"
+                  maxlength="1000"
+                  required
+                />
+                <button id="sendMessageBtn" type="submit" class="btn btn-primary px-4">
+                  Enviar
+                </button>
+              </form>
             </div>
           </div>
+        </div>
 
+        <!-- Columna complementaria: Búsqueda inteligente -->
+        <div class="col-lg-4">
           <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3">
               <h2 class="h6 fw-bold mb-0">Búsqueda Inteligente (Local)</h2>
@@ -71,53 +119,6 @@
                   Consulta directamente la base de conocimiento mediante palabras clave y similitud TF-IDF.
                 </p>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Columna derecha: Ventana de chat -->
-        <div class="col-lg-8">
-          <div class="card h-100 d-flex flex-column">
-            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
-              <div>
-                <h2 id="chatHeaderTitle" class="h5 fw-bold mb-0">Nueva conversación</h2>
-                <span id="chatStatusBadge" class="badge text-bg-secondary mt-1">Sin iniciar</span>
-              </div>
-              <button
-                id="closeConversationBtn"
-                type="button"
-                class="btn btn-outline-danger btn-sm d-none"
-              >
-                Cerrar conversación
-              </button>
-            </div>
-
-            <div class="card-body p-4 d-flex flex-column gap-3">
-              <div id="chatMessagesBox" class="chat-messages-box d-flex flex-column gap-3"></div>
-
-              <div id="suggestionsContainer" class="d-none">
-                <p class="small text-muted fw-semibold mb-2">Preguntas relacionadas sugeridas:</p>
-                <div id="suggestionsList" class="d-flex flex-wrap gap-2"></div>
-              </div>
-
-              <div id="closedConversationNotice" class="alert alert-secondary py-2 small d-none mb-0">
-                Esta conversación está cerrada. Haz clic en <strong>Nueva</strong> para iniciar otra consulta.
-              </div>
-
-              <form id="chatForm" class="d-flex gap-2 mt-auto" novalidate>
-                <input
-                  type="text"
-                  id="chatMessageInput"
-                  class="form-control"
-                  placeholder="Escribe tu pregunta aquí..."
-                  minlength="2"
-                  maxlength="1000"
-                  required
-                />
-                <button id="sendMessageBtn" type="submit" class="btn btn-primary px-4">
-                  Enviar
-                </button>
-              </form>
             </div>
           </div>
         </div>

@@ -40,6 +40,24 @@ class Conversation(db.Model):
 
     def to_dict(self, include_messages: bool = False) -> dict:
         """Serializa la conversación para respuestas JSON."""
+        started_iso = None
+        if self.started_at:
+            started_dt = (
+                self.started_at.replace(tzinfo=timezone.utc)
+                if self.started_at.tzinfo is None
+                else self.started_at
+            )
+            started_iso = started_dt.isoformat()
+
+        ended_iso = None
+        if self.ended_at:
+            ended_dt = (
+                self.ended_at.replace(tzinfo=timezone.utc)
+                if self.ended_at.tzinfo is None
+                else self.ended_at
+            )
+            ended_iso = ended_dt.isoformat()
+
         data = {
             "id": self.id,
             "user_id": self.user_id,
@@ -47,8 +65,8 @@ class Conversation(db.Model):
             "title": self.title,
             "status": self.status,
             "messages_count": len(self.messages),
-            "started_at": self.started_at.isoformat() if self.started_at else None,
-            "ended_at": self.ended_at.isoformat() if self.ended_at else None,
+            "started_at": started_iso,
+            "ended_at": ended_iso,
         }
         if include_messages:
             data["messages"] = [message.to_dict() for message in self.messages]

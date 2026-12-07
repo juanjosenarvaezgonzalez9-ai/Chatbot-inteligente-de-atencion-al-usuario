@@ -54,17 +54,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   renderAdminNav("navActions", "chat", currentUser);
 
+  const chatHistoryPanel = document.getElementById("chatHistoryPanel");
+  if (chatHistoryPanel && typeof mountSidebarSection === "function") {
+    mountSidebarSection(chatHistoryPanel);
+  }
+
   function formatTimestamp(isoString) {
     if (!isoString) {
       return "";
     }
-    const date = new Date(isoString);
+    const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(isoString);
+    const date = new Date(hasTimezone ? isoString : `${isoString}Z`);
     if (Number.isNaN(date.getTime())) {
       return "";
     }
     return date.toLocaleString("es-CO", {
       day: "2-digit",
       month: "2-digit",
+      year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -140,7 +147,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateChatHeaderState() {
     if (!activeConversation) {
-      chatHeaderTitle.textContent = "Nueva conversación";
+      chatHeaderTitle.textContent = "HelpDesk AI";
       chatStatusBadge.className = "badge text-bg-secondary mt-1";
       chatStatusBadge.textContent = "Sin iniciar";
       closeConversationBtn.classList.add("d-none");
@@ -177,6 +184,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderWelcomeBubble();
     renderSuggestions([]);
     highlightActiveConversation();
+    if (typeof closeSidebar === "function") {
+      closeSidebar();
+    }
     chatMessageInput.focus();
   }
 
@@ -275,6 +285,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
       highlightActiveConversation();
+      if (typeof closeSidebar === "function") {
+        closeSidebar();
+      }
     } catch (error) {
       showAlert(error.message);
     }

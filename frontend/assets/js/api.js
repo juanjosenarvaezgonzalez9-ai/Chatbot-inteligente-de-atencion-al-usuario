@@ -65,11 +65,6 @@ applyTheme(getTheme());
 
 document.addEventListener("DOMContentLoaded", () => {
   ensureBrandFavicon();
-  const navRight = document.querySelector(".navbar .ms-auto");
-  if (navRight && !navRight.querySelector("[data-theme-toggle]")) {
-    navRight.classList.add("d-flex", "flex-wrap", "align-items-center", "gap-2");
-    navRight.prepend(createThemeToggleButton());
-  }
   updateThemeButtons(getTheme());
 });
 

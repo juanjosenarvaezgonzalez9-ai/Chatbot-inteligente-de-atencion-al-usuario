@@ -2,9 +2,46 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from flask import current_app
 
 from app.models import SENDER_USER
+
+_SPANISH_DAYS = [
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+    "domingo",
+]
+_SPANISH_MONTHS = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+]
+
+
+def _format_current_local_datetime() -> str:
+    """Devuelve la fecha y hora local actual en español legible."""
+    now = datetime.now().astimezone()
+    day_name = _SPANISH_DAYS[now.weekday()]
+    month_name = _SPANISH_MONTHS[now.month - 1]
+    return (
+        f"{day_name}, {now.day} de {month_name} de {now.year}, "
+        f"{now.strftime('%I:%M %p').lstrip('0')}"
+    )
 
 SYSTEM_INSTRUCTION = (
     "Eres HelpDesk AI, un asistente virtual de soporte y atención al usuario en español. "
@@ -74,7 +111,10 @@ def generate_gemini_response(
         )
         return None
 
-    prompt_sections = [_format_knowledge_context(knowledge_context or [])]
+    prompt_sections = [
+        f"Fecha y hora actual del sistema: {_format_current_local_datetime()}.",
+        _format_knowledge_context(knowledge_context or []),
+    ]
     history_block = _format_history(history or [])
     if history_block:
         prompt_sections.append(history_block)

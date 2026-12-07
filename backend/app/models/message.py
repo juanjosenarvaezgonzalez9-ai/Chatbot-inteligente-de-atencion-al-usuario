@@ -46,6 +46,15 @@ class Message(db.Model):
             if self.confidence_score is not None
             else None
         )
+        created_iso = None
+        if self.created_at:
+            dt = (
+                self.created_at.replace(tzinfo=timezone.utc)
+                if self.created_at.tzinfo is None
+                else self.created_at
+            )
+            created_iso = dt.isoformat()
+
         return {
             "id": self.id,
             "conversation_id": self.conversation_id,
@@ -56,7 +65,7 @@ class Message(db.Model):
                 self.matched_question.title if self.matched_question else None
             ),
             "confidence_score": score,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "created_at": created_iso,
         }
 
     def __repr__(self) -> str:
