@@ -2,7 +2,7 @@
 
 ## 1. Visión general
 
-**HelpDesk AI** es una aplicación web cliente-servidor orientada a la atención automatizada de usuarios mediante una **base de conocimiento local**. Está diseñada para ser desarrollada en cuatro semanas, manteniendo separación de responsabilidades, pruebas automatizadas desde el inicio y cero dependencias de APIs externas de pago.
+**HelpDesk AI** es una aplicación web cliente-servidor orientada a la atención automatizada de usuarios con arquitectura híbrida: integra la **API de Google Gemini (`google-genai`)** apoyada en una **base de conocimiento relacional en SQLite**, **filtros de seguridad multicapa (`safety_service.py`)** y un **motor local TF-IDF (`scikit-learn`)** de respaldo que garantiza operación continua incluso sin conexión externa.
 
 ## 2. Arquitectura por capas (Backend)
 
@@ -19,13 +19,14 @@ El backend sigue el patrón **Application Factory** de Flask con estructura modu
 - **Administrador:** gestiona usuarios, categorías, preguntas frecuentes, preguntas alternativas, respuestas y consulta el dashboard con estadísticas globales.
 - **Usuario:** inicia sesión, interactúa con el chatbot, consulta su historial de conversaciones y visualiza los mensajes registrados.
 
-## 4. Estrategia del Chatbot Local (sin APIs de pago)
+## 4. Estrategia Híbrida del Chatbot (Seguridad + Gemini API + Respaldo Local)
 
-El motor inteligente del chatbot funcionará en tres niveles locales:
+El motor inteligente del chatbot opera en cuatro capas ordenadas:
 
-1. **Normalización de texto:** limpieza de signos, minúsculas y tokenización básica.
-2. **Coincidencia por palabras clave:** detección rápida de términos relevantes asociados a preguntas frecuentes y categorías.
-3. **Similitud semántica local (TF-IDF + Similitud Coseno):** vectorización con `scikit-learn` sobre preguntas principales y preguntas alternativas almacenadas en SQLite, seleccionando la respuesta con mayor puntuación por encima de un umbral configurable o devolviendo sugerencias cuando la confianza sea baja.
+1. **Filtro de seguridad previo (`safety_service.py`):** bloquea antes de invocar a la IA cualquier consulta sobre suicidio/autolesión (entregando líneas de ayuda), contenido peligroso contra la vida propia o ajena y pornografía.
+2. **Evaluación local en español (`chatbot_service.py`):** normalización Unicode (`NFKD`), eliminación de *stopwords*, coincidencia por palabras clave y vectorización dual TF-IDF (`word` 1–2 + `char_wb` 3–5) con similitud coseno sobre preguntas principales y alternativas almacenadas en SQLite.
+3. **Generación conversacional con Google Gemini (`gemini_service.py`):** cuando `GEMINI_ENABLED=true` y `GEMINI_API_KEY` está configurada, invoca `gemini-3.5-flash-lite` con la fecha y hora local actual, historial reciente (10 turnos), Top 5 artículos de la base local y `safety_settings` estrictos (`BLOCK_LOW_AND_ABOVE`).
+4. **Respaldo automático local:** si no hay clave configurada o falla la red, entrega la mejor respuesta local por encima del umbral (`0.25`) o el mensaje orientador con hasta 3 sugerencias relacionadas.
 
 ## 5. Plan de desarrollo por módulos (4 semanas)
 

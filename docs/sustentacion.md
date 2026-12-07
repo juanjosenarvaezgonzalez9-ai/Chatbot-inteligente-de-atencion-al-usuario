@@ -2,7 +2,7 @@
 
 ## 1. Presentación del problema y objetivo
 
-**HelpDesk AI** resuelve la necesidad de ofrecer atención rápida y estandarizada a dudas frecuentes de usuarios sin depender de APIs externas de inteligencia artificial de pago, garantizando privacidad de datos, control de costos y trazabilidad completa en una base de datos local (**SQLite**).
+**HelpDesk AI** resuelve la necesidad de ofrecer atención rápida, natural, segura y trazable a dudas frecuentes de una organización, combinando **Python + Flask + SQLite** con la **API de Google Gemini (`google-genai`)** y un **motor local TF-IDF (`scikit-learn`)** de respaldo automático.
 
 ## 2. Puntos clave de arquitectura y seguridad
 
@@ -17,13 +17,13 @@
   - Autorización por roles (`administrador` vs `usuario`) y aislamiento de conversaciones por propietario.
   - Registro público restringido siempre al rol `usuario`.
 
-## 3. Cómo funciona el motor inteligente local (sin APIs de pago)
+## 3. Cómo funciona el motor híbrido (Seguridad + Gemini API + Respaldo Local)
 
-El servicio [chatbot_service.py](../backend/app/services/chatbot_service.py) combina tres técnicas locales:
+El flujo de atención combina tres servicios coordinados:
 
-1. **Normalización de texto:** convierte a minúsculas, elimina tildes mediante descomposición Unicode (`NFKD`), limpia signos de puntuación y filtra *stopwords* en español.
-2. **Coincidencia por palabras clave:** evalúa cuántas palabras clave registradas en cada pregunta aparecen en la consulta del usuario.
-3. **TF-IDF + Similitud Coseno (`scikit-learn`):** vectoriza con `TfidfVectorizer(ngram_range=(1, 2))` los títulos, formulaciones alternativas y palabras clave almacenados en SQLite, calculando la similitud coseno frente a la consulta. Si supera el umbral (`0.25`), entrega la respuesta principal activa; si no, responde con un mensaje orientador y sugerencias relacionadas.
+1. **Seguridad multicapa ([safety_service.py](../backend/app/services/safety_service.py)):** bloquea de inmediato cualquier consulta relacionada con suicidio/autolesión (mostrando líneas de ayuda 106, 192 opción 4 y 123), violencia/peligro contra la vida y pornografía antes de llamar a la IA, reforzado con `safety_settings` (`BLOCK_LOW_AND_ABOVE`) en Gemini.
+2. **Motor local en español ([chatbot_service.py](../backend/app/services/chatbot_service.py)):** normaliza el texto (`NFKD`), evalúa palabras clave y calcula similitud coseno con `TfidfVectorizer` dual (`word` 1–2 y `char_wb` 3–5) sobre las preguntas principales y alternativas en SQLite.
+3. **Asistencia conversacional con Google Gemini ([gemini_service.py](../backend/app/services/gemini_service.py)):** utiliza `gemini-3.5-flash-lite` con la fecha/hora actual del sistema, el historial reciente y los 5 artículos más relevantes de SQLite. Si no hay clave configurada o falla la red, responde automáticamente con el motor local.
 
 ## 4. Guion sugerido de demostración en vivo (8–10 minutos)
 

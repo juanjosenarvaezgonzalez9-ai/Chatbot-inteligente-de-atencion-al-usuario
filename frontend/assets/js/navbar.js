@@ -528,7 +528,7 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
 
   sidebar.appendChild(nav);
 
-  // Pie del menú lateral: configuración, cambio de tema y cerrar sesión
+  // Pie del menú lateral: configuración y cerrar sesión
   const footer = document.createElement("div");
   footer.className = "hd-sidebar-footer";
 
@@ -538,12 +538,6 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
   settingsBtn.textContent = "⚙ Configuración";
   settingsBtn.addEventListener("click", () => openSettingsModal(user));
   footer.appendChild(settingsBtn);
-
-  if (typeof createThemeToggleButton === "function") {
-    const themeBtn = createThemeToggleButton();
-    themeBtn.className = "btn btn-sm hd-sidebar-action hd-sidebar-theme-btn";
-    footer.appendChild(themeBtn);
-  }
 
   if (user) {
     const logoutBtn = document.createElement("button");

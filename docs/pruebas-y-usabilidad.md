@@ -13,7 +13,7 @@ La calidad de **HelpDesk AI** se valida mediante pruebas automatizadas en **pyte
 | `tests/test_users.py` | Usuarios y roles | Protección `401`/`403`, filtros, CRUD completo en SQLite, bloqueo de auto-desactivación/auto-degradación y carga de `users.html` / `auth.html`. |
 | `tests/test_categories.py` | Categorías | Lectura autenticada, mutaciones solo `administrador`, unicidad insensible a mayúsculas (`409`), filtros y carga de `categories.html`. |
 | `tests/test_knowledge_base.py` | Base de Conocimiento | CRUD de preguntas, alternativas y respuestas, unicidad de respuesta `is_primary`, palabras clave y carga de `knowledge.html`. |
-| `tests/test_chatbot.py` | Chatbot y Conversaciones | Motor TF-IDF + similitud coseno + palabras clave, fallback en español, búsqueda directa, cierre de conversación y aislamiento por usuario (`403`). |
+| `tests/test_chatbot.py` | Chatbot, Gemini, Seguridad y Conversaciones | Motor TF-IDF + similitud coseno + palabras clave, fallback en español, búsqueda directa, cierre de conversación, aislamiento por usuario (`403`), integración con Gemini (`response_source="gemini"`) y bloqueo de seguridad (`safety_guard`) para autolesión, peligro y pornografía. |
 | `tests/test_dashboard.py` | Dashboard | Acceso exclusivo `administrador`, métricas reales (`match_rate`, `average_confidence`, `top_questions`, `questions_by_category`). |
 | `tests/test_integration.py` | Integración E2E | Carga HTTP `200` de las 7 vistas HTML + 10 recursos CSS/JS y flujo completo desde carga de conocimiento hasta métricas en dashboard. |
 | `tests/test_functional_usability.py` | Funcional, regresión y usabilidad | Idempotencia de `seed_demo.py`, consultas en lenguaje natural, regresión de edición en categoría inactiva, auditoría HTML (`lang="es"`, viewport, cero `href="#"`) y perfil `production` / `405`. |
@@ -22,7 +22,7 @@ La calidad de **HelpDesk AI** se valida mediante pruebas automatizadas en **pyte
 
 1. **Idioma consistente:** todas las vistas HTML, etiquetas, botones, alertas de validación y respuestas de error de la API están redactadas en español.
 2. **Diseño responsivo:** todas las páginas incorporan `<meta name="viewport" content="width=device-width, initial-scale=1.0">` y grilla responsiva de Bootstrap 5.
-3. **Navegación según rol:** el helper compartido `navbar.js` muestra enlaces administrativos (`Dashboard`, `Base de Conocimiento`, `Categorías`, `Usuarios`) únicamente cuando el usuario tiene rol `administrador`.
+3. **Navegación lateral, temas y configuración:** `navbar.js` y `api.js` proveen menú lateral deslizable (mostrando módulos administrativos únicamente para rol `administrador`), historial de conversaciones integrado en el lateral, panel **`⚙ Configuración`** con temas **Fondo blanco / Fondo negro difuminados**, ajuste de tamaño de texto y pantalla de bienvenida/carga.
 4. **Cero controles simulados o muertos:** todos los botones y formularios ejecutan peticiones reales contra la API Flask y persisten cambios en SQLite; ninguna página contiene `href="#"`.
 5. **Seguridad en interfaz (XSS):** todo contenido ingresado por usuarios o devuelto por la API se renderiza mediante `textContent` y nodos DOM seguros, evitando `innerHTML`.
 

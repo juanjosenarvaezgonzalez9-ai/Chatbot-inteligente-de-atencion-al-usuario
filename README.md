@@ -1,19 +1,20 @@
 # HelpDesk AI
 
-Chatbot inteligente de atención al usuario desarrollado con arquitectura modular en **Python + Flask + SQLite** y frontend con **HTML5, CSS3, JavaScript y Bootstrap 5**, **sin utilizar APIs de IA de pago**.
+Chatbot inteligente de atención al usuario desarrollado con arquitectura modular en **Python + Flask + SQLite** e integración con la **API de IA de Google Gemini (`google-genai`)** más respaldo local (**TF-IDF + similitud coseno con Scikit-learn**), seguridad de contenido multicapa y frontend responsivo en español (**HTML5, CSS3, JavaScript y Bootstrap 5**).
 
-El motor conversacional funcionará mediante una base de conocimiento local, búsqueda por palabras clave y similitud de texto (TF-IDF + similitud coseno con Scikit-learn).
+El motor conversacional combina respuestas naturales con **Google Gemini** apoyadas en la base de conocimiento local en SQLite, filtros de seguridad (`safety_service.py`) contra autolesión, contenido peligroso y pornografía, y conmutación automática al motor local TF-IDF cuando no hay clave configurada o sin conexión.
 
 ---
 
 ## Tecnologías principales
 
-- **Backend:** Python 3, Flask, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, python-dotenv
-- **Procesamiento local de texto:** Scikit-learn (TF-IDF y similitud coseno)
-- **Base de datos:** SQLite
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5
-- **Pruebas:** pytest
-- **Control de versiones:** Git
+- **Backend:** Python 3, Flask, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, python-dotenv, Waitress/Gunicorn
+- **Inteligencia Artificial:** Google Gemini API (`google-genai`, `gemini-3.5-flash-lite`) + respaldo local Scikit-learn (TF-IDF `word` + `char_wb` y similitud coseno)
+- **Seguridad:** JWT, hashing `werkzeug.security`, RBAC (`administrador` / `usuario`) y filtro de seguridad IA (`safety_service.py`)
+- **Base de datos:** SQLite (7 tablas relacionales)
+- **Frontend:** HTML5, CSS3 (temas claro y oscuro difuminados), JavaScript (ES6+), Bootstrap 5, menú lateral con historial y panel `⚙ Configuración`
+- **Pruebas:** pytest (`38` pruebas automatizadas)
+- **Control de versiones:** Git (`main` y `develop`)
 
 ---
 
