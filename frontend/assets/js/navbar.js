@@ -97,6 +97,279 @@ function _ensureSidebarShell() {
   return sidebar;
 }
 
+function openSettingsModal(user) {
+  _setSidebarOpen(false);
+  let backdrop = document.getElementById("hdSettingsBackdrop");
+  if (backdrop) {
+    backdrop.remove();
+  }
+
+  const settings = typeof getUserSettings === "function" ? getUserSettings() : {};
+  const currentTheme = typeof getTheme === "function" ? getTheme() : "light";
+
+  backdrop = document.createElement("div");
+  backdrop.id = "hdSettingsBackdrop";
+  backdrop.className = "hd-settings-backdrop";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-label", "Configuración de HelpDesk AI");
+
+  const panel = document.createElement("div");
+  panel.className = "hd-settings-modal";
+
+  const closeModal = () => {
+    backdrop.remove();
+    document.removeEventListener("keydown", onEsc);
+  };
+  const onEsc = (event) => {
+    if (event.key === "Escape") {
+      closeModal();
+    }
+  };
+  document.addEventListener("keydown", onEsc);
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) {
+      closeModal();
+    }
+  });
+
+  // Encabezado
+  const header = document.createElement("div");
+  header.className = "hd-settings-header";
+
+  const titleWrap = document.createElement("div");
+  const title = document.createElement("h2");
+  title.className = "h5 fw-bold mb-0";
+  title.textContent = "⚙ Configuración";
+  const subtitle = document.createElement("div");
+  subtitle.className = "small text-muted";
+  subtitle.textContent = "Administra la apariencia, accesibilidad y preferencias del sistema";
+  titleWrap.append(title, subtitle);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "hd-sidebar-close";
+  closeBtn.setAttribute("aria-label", "Cerrar configuración");
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", closeModal);
+
+  header.append(titleWrap, closeBtn);
+
+  // Cuerpo
+  const body = document.createElement("div");
+  body.className = "hd-settings-body";
+
+  // 1. Apariencia (Tema)
+  const themeGroup = document.createElement("div");
+  themeGroup.className = "hd-settings-group";
+  const themeTitle = document.createElement("div");
+  themeTitle.className = "hd-settings-group-title";
+  themeTitle.textContent = "Apariencia";
+
+  const themeRow = document.createElement("div");
+  themeRow.className = "d-flex gap-2";
+
+  const lightBtn = document.createElement("button");
+  lightBtn.type = "button";
+  lightBtn.className = `btn btn-sm flex-fill ${currentTheme === "light" ? "btn-primary" : "btn-outline-secondary"}`;
+  lightBtn.textContent = "☀ Fondo blanco";
+
+  const darkBtn = document.createElement("button");
+  darkBtn.type = "button";
+  darkBtn.className = `btn btn-sm flex-fill ${currentTheme === "dark" ? "btn-primary" : "btn-outline-secondary"}`;
+  darkBtn.textContent = "🌙 Fondo negro";
+
+  const syncThemeSelection = (theme) => {
+    applyTheme(theme);
+    lightBtn.className = `btn btn-sm flex-fill ${theme === "light" ? "btn-primary" : "btn-outline-secondary"}`;
+    darkBtn.className = `btn btn-sm flex-fill ${theme === "dark" ? "btn-primary" : "btn-outline-secondary"}`;
+  };
+  lightBtn.addEventListener("click", () => syncThemeSelection("light"));
+  darkBtn.addEventListener("click", () => syncThemeSelection("dark"));
+
+  themeRow.append(lightBtn, darkBtn);
+  themeGroup.append(themeTitle, themeRow);
+
+  // 2. Tamaño de texto
+  const fontGroup = document.createElement("div");
+  fontGroup.className = "hd-settings-group";
+  const fontTitle = document.createElement("div");
+  fontTitle.className = "hd-settings-group-title";
+  fontTitle.textContent = "Tamaño de texto";
+
+  const fontRow = document.createElement("div");
+  fontRow.className = "d-flex gap-2";
+  const fontOptions = [
+    { key: "normal", label: "Normal" },
+    { key: "large", label: "Grande" },
+    { key: "xlarge", label: "Muy grande" },
+  ];
+  const fontBtns = [];
+  fontOptions.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `btn btn-sm flex-fill ${settings.fontSize === opt.key ? "btn-primary" : "btn-outline-secondary"}`;
+    btn.textContent = opt.label;
+    btn.addEventListener("click", () => {
+      const updated = applyUserSettings({ ...getUserSettings(), fontSize: opt.key });
+      fontBtns.forEach((entry) => {
+        entry.el.className = `btn btn-sm flex-fill ${updated.fontSize === entry.key ? "btn-primary" : "btn-outline-secondary"}`;
+      });
+    });
+    fontBtns.push({ key: opt.key, el: btn });
+    fontRow.appendChild(btn);
+  });
+  fontGroup.append(fontTitle, fontRow);
+
+  // 3. Preferencias de interfaz y chat
+  const prefGroup = document.createElement("div");
+  prefGroup.className = "hd-settings-group";
+  const prefTitle = document.createElement("div");
+  prefTitle.className = "hd-settings-group-title";
+  prefTitle.textContent = "Interfaz y chat";
+
+  function buildToggleRow(id, labelText, checked, onChange) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-check form-switch d-flex justify-content-between align-items-center ps-0 py-1";
+    const lbl = document.createElement("label");
+    lbl.className = "form-check-label small";
+    lbl.htmlFor = id;
+    lbl.textContent = labelText;
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = id;
+    input.className = "form-check-input ms-3";
+    input.checked = Boolean(checked);
+    input.addEventListener("change", () => onChange(input.checked));
+
+    wrapper.append(lbl, input);
+    return { wrapper, input };
+  }
+
+  const splashToggle = buildToggleRow(
+    "settingShowSplash",
+    "Mostrar pantalla de bienvenida al abrir Inicio",
+    settings.showSplash,
+    (val) => applyUserSettings({ ...getUserSettings(), showSplash: val })
+  );
+  const timestampsToggle = buildToggleRow(
+    "settingShowTimestamps",
+    "Mostrar fecha y hora en los mensajes del chat",
+    settings.showTimestamps,
+    (val) => applyUserSettings({ ...getUserSettings(), showTimestamps: val })
+  );
+  const motionToggle = buildToggleRow(
+    "settingReducedMotion",
+    "Reducir animaciones de la interfaz",
+    settings.reducedMotion,
+    (val) => applyUserSettings({ ...getUserSettings(), reducedMotion: val })
+  );
+
+  prefGroup.append(prefTitle, splashToggle.wrapper, timestampsToggle.wrapper, motionToggle.wrapper);
+
+  // 4. Cuenta y seguridad
+  const infoGroup = document.createElement("div");
+  infoGroup.className = "hd-settings-group";
+  const infoTitle = document.createElement("div");
+  infoTitle.className = "hd-settings-group-title";
+  infoTitle.textContent = "Cuenta y seguridad del asistente";
+
+  const infoList = document.createElement("div");
+  infoList.className = "small d-flex flex-column gap-1";
+
+  const rows = [
+    ["Usuario", user ? `${user.full_name} (${user.email})` : "Invitado (sin sesión)"],
+    ["Rol", user ? user.role : "No autenticado"],
+    ["Motor de IA", "Google Gemini + Respaldo local TF-IDF"],
+    ["Protección activa", "Bloqueo de autolesión, peligro y pornografía"],
+  ];
+  rows.forEach(([k, v]) => {
+    const row = document.createElement("div");
+    row.className = "d-flex justify-content-between gap-2";
+    const keyEl = document.createElement("span");
+    keyEl.className = "text-muted";
+    keyEl.textContent = `${k}:`;
+    const valEl = document.createElement("span");
+    valEl.className = "fw-semibold text-end";
+    valEl.textContent = v;
+    row.append(keyEl, valEl);
+    infoList.appendChild(row);
+  });
+  infoGroup.append(infoTitle, infoList);
+
+  body.append(themeGroup, fontGroup, prefGroup, infoGroup);
+
+  // Pie
+  const footer = document.createElement("div");
+  footer.className = "hd-settings-footer";
+
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.className = "btn btn-outline-secondary btn-sm";
+  resetBtn.textContent = "Restablecer ajustes";
+  resetBtn.addEventListener("click", () => {
+    const reset = resetUserSettings();
+    syncThemeSelection("light");
+    fontBtns.forEach((entry) => {
+      entry.el.className = `btn btn-sm flex-fill ${reset.fontSize === entry.key ? "btn-primary" : "btn-outline-secondary"}`;
+    });
+    splashToggle.input.checked = reset.showSplash;
+    timestampsToggle.input.checked = reset.showTimestamps;
+    motionToggle.input.checked = reset.reducedMotion;
+  });
+
+  const doneBtn = document.createElement("button");
+  doneBtn.type = "button";
+  doneBtn.className = "btn btn-primary btn-sm px-4";
+  doneBtn.textContent = "Listo";
+  doneBtn.addEventListener("click", closeModal);
+
+  footer.append(resetBtn, doneBtn);
+  panel.append(header, body, footer);
+  backdrop.appendChild(panel);
+  document.body.appendChild(backdrop);
+}
+
+function navigateWithLoadingScreen(targetUrl, message = "Cargando...") {
+  let loader = document.getElementById("hdNavLoader");
+  if (loader) {
+    loader.remove();
+  }
+
+  loader = document.createElement("div");
+  loader.id = "hdNavLoader";
+  loader.className = "hd-nav-loader";
+  loader.setAttribute("role", "status");
+  loader.setAttribute("aria-live", "polite");
+
+  const card = document.createElement("div");
+  card.className = "hd-nav-loader-card";
+
+  const logo = document.createElement("img");
+  logo.src = "/assets/img/logo.svg";
+  logo.alt = "Logo HelpDesk AI";
+  logo.width = 72;
+  logo.height = 72;
+  logo.className = "hd-nav-loader-logo";
+
+  const spinner = document.createElement("div");
+  spinner.className = "spinner-border text-info my-3";
+  spinner.setAttribute("aria-hidden", "true");
+
+  const text = document.createElement("div");
+  text.className = "hd-nav-loader-text";
+  text.textContent = message;
+
+  card.append(logo, spinner, text);
+  loader.appendChild(card);
+  document.body.appendChild(loader);
+
+  window.setTimeout(() => {
+    window.location.href = targetUrl;
+  }, 650);
+}
+
 function renderAdminNav(containerId, activeKey, user, onLogout = null) {
   // Limpia la barra superior; en Inicio deja únicamente el botón "Acceder a mi cuenta"
   const topContainer = document.getElementById(containerId);
@@ -110,9 +383,8 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
         accountLink.textContent = "Acceder a mi cuenta";
         topContainer.appendChild(accountLink);
       } else {
-        const statusChip = document.createElement("a");
-        statusChip.href = "/pages/chat.html";
-        statusChip.className = "badge hd-user-chip text-decoration-none d-inline-flex align-items-center gap-2";
+        const statusChip = document.createElement("span");
+        statusChip.className = "badge hd-user-chip d-inline-flex align-items-center gap-2";
         statusChip.title = `Sesión activa como ${user.full_name} (${user.email})`;
 
         const dot = document.createElement("span");
@@ -123,8 +395,23 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
         label.textContent = `Sesión activa: ${user.full_name} · ${user.role}`;
 
         statusChip.append(dot, label);
-        topContainer.appendChild(statusChip);
+
+        const chatLink = document.createElement("a");
+        chatLink.href = "/pages/chat.html";
+        chatLink.className = "btn btn-primary btn-sm fw-semibold hd-nav-pill";
+        chatLink.textContent = "💬 Ir al Chatbot";
+
+        topContainer.append(statusChip, chatLink);
       }
+    } else if (activeKey === "chat") {
+      const homeBtn = document.createElement("button");
+      homeBtn.type = "button";
+      homeBtn.className = "btn btn-primary btn-sm fw-semibold hd-nav-pill";
+      homeBtn.textContent = "← Volver a inicio";
+      homeBtn.addEventListener("click", () => {
+        navigateWithLoadingScreen("/", "Volviendo al inicio...");
+      });
+      topContainer.appendChild(homeBtn);
     }
   }
 
@@ -241,9 +528,16 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
 
   sidebar.appendChild(nav);
 
-  // Pie del menú lateral: cambio de tema + cerrar sesión
+  // Pie del menú lateral: configuración, cambio de tema y cerrar sesión
   const footer = document.createElement("div");
   footer.className = "hd-sidebar-footer";
+
+  const settingsBtn = document.createElement("button");
+  settingsBtn.type = "button";
+  settingsBtn.className = "btn btn-sm hd-sidebar-action hd-sidebar-theme-btn";
+  settingsBtn.textContent = "⚙ Configuración";
+  settingsBtn.addEventListener("click", () => openSettingsModal(user));
+  footer.appendChild(settingsBtn);
 
   if (typeof createThemeToggleButton === "function") {
     const themeBtn = createThemeToggleButton();

@@ -13,6 +13,26 @@
     <link rel="stylesheet" href="/assets/css/styles.css" />
   </head>
   <body class="d-flex flex-column min-vh-100">
+    <!-- Pantalla de bienvenida inicial con logo centrado -->
+    <div id="hdWelcomeSplash" class="hd-welcome-splash" role="dialog" aria-label="Bienvenida a HelpDesk AI">
+      <div class="hd-welcome-splash-card">
+        <img
+          src="/assets/img/logo.svg"
+          alt="Logo HelpDesk AI"
+          class="hd-welcome-splash-logo"
+          width="112"
+          height="112"
+        />
+        <h2 class="hd-welcome-splash-title mb-2">¡Bienvenido a HelpDesk AI!</h2>
+        <p class="hd-welcome-splash-subtitle mb-3">
+          Tu asistente inteligente de atención al usuario
+        </p>
+        <div class="hd-welcome-splash-bar" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </div>
+
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
         <a class="navbar-brand fw-semibold mb-0 h1" href="/">HelpDesk AI</a>
@@ -31,7 +51,6 @@
       <!-- 1. Cómo funciona en 3 pasos (arriba como sección principal) -->
       <section class="container py-5">
         <div class="text-center mb-4">
-          <div class="hd-section-kicker mb-1">Flujo del sistema</div>
           <h1 class="h3 fw-bold mb-2">¿Cómo funciona HelpDesk AI?</h1>
           <p class="text-muted small mx-auto mb-0" style="max-width: 560px">
             Desde la administración de preguntas frecuentes hasta el análisis de efectividad en el dashboard.
@@ -80,6 +99,96 @@
         </div>
       </section>
 
+      <!-- 2. Beneficios principales de HelpDesk AI -->
+      <section class="container pb-5">
+        <div class="text-center mb-4">
+          <h2 class="h3 fw-bold mb-2">Beneficios de HelpDesk AI</h2>
+          <p class="text-muted small mx-auto mb-0" style="max-width: 580px">
+            Ventajas diseñadas para ofrecer un soporte ágil, seguro, trazable y fácil de administrar.
+          </p>
+        </div>
+
+        <div class="row g-3 g-md-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">⚡</div>
+                <h3 class="h6 fw-bold mb-2">Atención inmediata 24/7</h3>
+                <p class="text-muted small mb-0">
+                  Responde consultas al instante en cualquier horario, reduciendo tiempos de espera y
+                  descongestionando los canales de soporte humano.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">🤖</div>
+                <h3 class="h6 fw-bold mb-2">IA híbrida con respaldo local</h3>
+                <p class="text-muted small mb-0">
+                  Combina respuestas conversacionales con Google Gemini y un motor local TF-IDF en
+                  español conectado directamente a tu base de conocimiento.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">🛡️</div>
+                <h3 class="h6 fw-bold mb-2">Seguridad y uso responsable</h3>
+                <p class="text-muted small mb-0">
+                  Incorpora filtros activos que bloquean contenido de autolesión, peligroso o
+                  pornográfico, además de autenticación JWT y control por roles.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">🗂️</div>
+                <h3 class="h6 fw-bold mb-2">Historial y trazabilidad en SQLite</h3>
+                <p class="text-muted small mb-0">
+                  Guarda conversaciones abiertas y cerradas con fecha y hora exacta para retomar
+                  consultas en cualquier momento desde el menú lateral.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">📊</div>
+                <h3 class="h6 fw-bold mb-2">Analítica en tiempo real</h3>
+                <p class="text-muted small mb-0">
+                  Brinda al administrador métricas reales de tasa de acierto, confianza promedio y
+                  preguntas más frecuentes para mejorar continuamente el servicio.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body p-4">
+                <div class="fs-4 mb-2" aria-hidden="true">🎨</div>
+                <h3 class="h6 fw-bold mb-2">Interfaz moderna y personalizable</h3>
+                <p class="text-muted small mb-0">
+                  Permite alternar entre fondo blanco y fondo negro difuminado, ajustar el tamaño de
+                  texto y gestionar todas las preferencias desde Configuración.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 2. Verificación de servidor y vista previa del producto -->
       <section class="hd-hero-dark py-5">
         <div class="container py-lg-2">
@@ -106,6 +215,9 @@
 
             <!-- Ventana demostrativa del producto -->
             <div class="col-lg-5">
+              <h2 class="h5 fw-bold text-white mb-3">
+                ¿Qué hacer si olvidé mi contraseña?
+              </h2>
               <div class="hd-preview-window">
                 <div class="hd-preview-topbar">
                   <div class="hd-window-dots" aria-hidden="true">

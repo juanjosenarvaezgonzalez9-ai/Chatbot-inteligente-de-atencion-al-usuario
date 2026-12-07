@@ -6,6 +6,46 @@ const API_BASE_URL = "/api";
 const TOKEN_STORAGE_KEY = "helpdesk_token";
 const USER_STORAGE_KEY = "helpdesk_user";
 const THEME_STORAGE_KEY = "helpdesk_theme";
+const SETTINGS_STORAGE_KEY = "helpdesk_settings";
+
+const DEFAULT_USER_SETTINGS = {
+  fontSize: "normal",
+  showSplash: true,
+  reducedMotion: false,
+  showTimestamps: true,
+};
+
+function getUserSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) {
+      return { ...DEFAULT_USER_SETTINGS };
+    }
+    return { ...DEFAULT_USER_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    return { ...DEFAULT_USER_SETTINGS };
+  }
+}
+
+function applyUserSettings(settings) {
+  const merged = { ...DEFAULT_USER_SETTINGS, ...(settings || {}) };
+  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+
+  const sizeMap = {
+    normal: "100%",
+    large: "108%",
+    xlarge: "116%",
+  };
+  document.documentElement.style.fontSize = sizeMap[merged.fontSize] || "100%";
+  document.documentElement.classList.toggle("hd-reduced-motion", Boolean(merged.reducedMotion));
+  document.documentElement.classList.toggle("hd-hide-timestamps", !merged.showTimestamps);
+  return merged;
+}
+
+function resetUserSettings() {
+  applyTheme("light");
+  return applyUserSettings({ ...DEFAULT_USER_SETTINGS });
+}
 
 function getTheme() {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -62,6 +102,7 @@ function ensureBrandFavicon() {
 }
 
 applyTheme(getTheme());
+applyUserSettings(getUserSettings());
 
 document.addEventListener("DOMContentLoaded", () => {
   ensureBrandFavicon();

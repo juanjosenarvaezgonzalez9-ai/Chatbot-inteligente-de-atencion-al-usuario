@@ -3,6 +3,25 @@
  */
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const welcomeSplash = document.getElementById("hdWelcomeSplash");
+  if (welcomeSplash) {
+    const currentSettings =
+      typeof getUserSettings === "function" ? getUserSettings() : { showSplash: true };
+    if (!currentSettings.showSplash) {
+      welcomeSplash.remove();
+    } else {
+      const dismissSplash = () => {
+        if (welcomeSplash.classList.contains("is-hidden")) {
+          return;
+        }
+        welcomeSplash.classList.add("is-hidden");
+        window.setTimeout(() => welcomeSplash.remove(), 550);
+      };
+      welcomeSplash.addEventListener("click", dismissSplash);
+      window.setTimeout(dismissSplash, 2200);
+    }
+  }
+
   const checkButton = document.getElementById("checkHealthBtn");
   const resultBox = document.getElementById("healthResult");
   const statusMessage = document.getElementById("statusMessage");
