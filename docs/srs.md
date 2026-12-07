@@ -1,11 +1,26 @@
-# Especificación de Requisitos de Software (SRS) — HelpDesk AI
+<div align="center">
 
-**Estándar de referencia:** IEEE Std 830-1998 / ISO/IEC/IEEE 29148  
-**Nombre del proyecto:** HelpDesk AI — Sistema Web Inteligente de Atención al Usuario  
-**Versión del documento:** 2.0 (Entrega Final — Sprints 1 a 4)  
-**Fecha de actualización:** Diciembre de 2026  
-**Repositorio:** `Chatbot-inteligente-de-atencion-al-usuario`  
-**Stack tecnológico:** Python 3, Flask, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, Scikit-learn, Google GenAI (opcional), SQLite, HTML5, CSS3, JavaScript (ES6+), Bootstrap 5, Waitress/Gunicorn, Pytest.
+<img src="../frontend/assets/img/logo.svg" alt="Logo HelpDesk AI" width="110" />
+
+# ESPECIFICACIÓN DE REQUISITOS DE SOFTWARE (SRS)
+
+## **HelpDesk AI**
+### *Sistema Web Inteligente de Atención al Usuario con Arquitectura Híbrida (Google Gemini + Motor Local TF-IDF)*
+
+---
+
+| Atributo del documento | Detalle |
+| :--- | :--- |
+| **Proyecto** | HelpDesk AI — Chatbot Inteligente de Atención al Usuario |
+| **Estándar aplicado** | IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018 |
+| **Versión** | 2.0 (Entrega Final — Sprints 1 a 4) |
+| **Fecha** | Diciembre de 2026 |
+| **Autor / Responsable** | Juan José Narváez González — Equipo HelpDesk AI |
+| **Repositorio** | `juanjosenarvaezgonzalez9-ai/Chatbot-inteligente-de-atencion-al-usuario` |
+| **Tecnologías clave** | Python 3 · Flask · SQLite · Scikit-learn · Google Gemini (`google-genai`) · Bootstrap 5 · Pytest |
+| **Estado** | Aprobado para Sustentación y Producción (`38/38` pruebas `pytest` en verde) |
+
+</div>
 
 ---
 
@@ -22,6 +37,7 @@
 
 ## Tabla de contenido
 
+### Parte I — Marco General y Arquitectura
 1. [Introducción](#1-introducción)
    - 1.1 Propósito del documento
    - 1.2 Alcance del producto
@@ -36,9 +52,13 @@
    - 2.4 Entorno operativo
    - 2.5 Restricciones de diseño, técnicas y de negocio
    - 2.6 Supuestos y dependencias
+
+### Parte II — Especificación de Requisitos e Historias de Usuario
 3. [Requisitos Funcionales Detallados (`RF-01` a `RF-18`)](#3-requisitos-funcionales-detallados)
 4. [Requisitos No Funcionales Detallados (`RNF-01` a `RNF-12`)](#4-requisitos-no-funcionales-detallados)
 5. [Catálogo Completo de Historias de Usuario (`HU-01` a `HU-22`)](#5-catálogo-completo-de-historias-de-usuario)
+
+### Parte III — Modelado UML y Diseño de Base de Datos
 6. [Modelado UML Completo del Sistema](#6-modelado-uml-completo-del-sistema)
    - 6.1 Diagrama de Casos de Uso y Especificación (`CU-01` a `CU-10`)
    - 6.2 Diagrama de Clases UML (Entidades y Servicios)
@@ -47,6 +67,8 @@
    - 6.5 Diagramas de Actividad UML (Motor Híbrido IA y Gestión de Conversaciones)
    - 6.6 Diagramas de Estados UML (Conversación y Pregunta Frecuente)
    - 6.7 Diagramas de Componentes y Despliegue
+
+### Parte IV — Interfaces, API REST, Trazabilidad y Calidad
 7. [Mockups y Especificación de Interfaces de Usuario (UI/UX)](#7-mockups-y-especificación-de-interfaces-de-usuario)
    - 7.1 Sistema de diseño (Logo, Tema Claro y Tema Oscuro Difuminado)
    - 7.2 Mockup M1 — Pantalla de Bienvenida (Splash) y Portada (`index.html`)
