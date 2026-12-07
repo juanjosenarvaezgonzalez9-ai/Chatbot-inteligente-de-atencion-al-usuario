@@ -16,7 +16,7 @@
 | **Versión** | 2.0 (Entrega Final — Sprints 1 a 4) |
 | **Fecha** | Diciembre de 2026 |
 | **Autor / Responsable** | Juan José Narváez González — Equipo HelpDesk AI |
-| **Repositorio** | `juanjosenarvaezgonzalez9-ai/Chatbot-inteligente-de-atencion-al-usuario` |
+| **Repositorio** | [https://github.com/juanjosenarvaezgonzalez9-ai/Chatbot-inteligente-de-atencion-al-usuario](https://github.com/juanjosenarvaezgonzalez9-ai/Chatbot-inteligente-de-atencion-al-usuario) |
 | **Tecnologías clave** | Python 3 · Flask · SQLite · Scikit-learn · Google Gemini (`google-genai`) · Bootstrap 5 · Pytest |
 | **Estado** | Aprobado para Sustentación y Producción (`38/38` pruebas `pytest` en verde) |
 
