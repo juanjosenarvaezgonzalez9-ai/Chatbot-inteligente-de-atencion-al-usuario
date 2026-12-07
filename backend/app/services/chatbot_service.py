@@ -24,6 +24,7 @@ from app.models import (
 )
 from app.services.conversation_service import get_conversation_by_id
 from app.services.gemini_service import generate_gemini_response
+from app.services.safety_service import check_message_safety
 from app.utils.errors import APIError
 from app.utils.validators import validate_positive_int, validate_required_text
 
@@ -408,6 +409,28 @@ def ask_chatbot(acting_user: User, data: dict) -> dict:
         content=message_text,
     )
     db.session.add(user_message)
+
+    safety_block = check_message_safety(message_text)
+    if safety_block:
+        bot_message = Message(
+            conversation_id=conversation.id,
+            sender_type=SENDER_BOT,
+            content=safety_block["response"],
+            matched_question_id=None,
+            confidence_score=0.0,
+        )
+        db.session.add(bot_message)
+        db.session.commit()
+        return {
+            "conversation": conversation.to_dict(),
+            "user_message": user_message.to_dict(),
+            "bot_message": bot_message.to_dict(),
+            "matched": False,
+            "confidence_score": 0.0,
+            "response_source": "safety_guard",
+            "matched_question": None,
+            "suggestions": [],
+        }
 
     evaluation = evaluate_query(message_text)
     knowledge_context = [

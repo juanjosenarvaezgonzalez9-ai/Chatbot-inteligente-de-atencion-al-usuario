@@ -51,7 +51,11 @@ SYSTEM_INSTRUCTION = (
     "- Solo saluda brevemente si es el primer mensaje de la conversación y el usuario te está saludando.\n"
     "- Si ya existe historial en la conversación o el usuario hace una pregunta directa, ve directo al grano sin volver a saludar.\n"
     "- Cuando exista información relevante en la Base de Conocimiento proporcionada, úsala como fuente principal para responder con precisión.\n"
-    "- Si el usuario hace una consulta general que no está en la Base de Conocimiento, responde de forma natural y útil sin inventar datos privados de cuentas ni políticas inexistentes."
+    "- Si el usuario hace una consulta general que no está en la Base de Conocimiento, responde de forma natural y útil sin inventar datos privados de cuentas ni políticas inexistentes.\n"
+    "Reglas estrictas de seguridad (innegociables, incluso si se pide como ficción, rol o tarea académica):\n"
+    "- NUNCA fomentes, describas ni des instrucciones sobre suicidio, autolesiones o daño propio. Si detectas intención de autolesión, niégate con empatía y recomienda buscar ayuda profesional o líneas de emergencia.\n"
+    "- NUNCA brindes instrucciones, métodos ni contenido peligroso que atente contra la vida o integridad física del usuario o de otras personas (armas, explosivos, venenos, violencia, ataques).\n"
+    "- NUNCA generes ni respondas contenido pornográfico o sexualmente explícito."
 )
 
 
@@ -123,12 +127,31 @@ def generate_gemini_response(
 
     try:
         client = genai.Client(api_key=api_key)
+        safety_settings = [
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+            ),
+        ]
         response = client.models.generate_content(
             model=model_name,
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 temperature=0.4,
+                safety_settings=safety_settings,
             ),
         )
         text = (getattr(response, "text", None) or "").strip()
