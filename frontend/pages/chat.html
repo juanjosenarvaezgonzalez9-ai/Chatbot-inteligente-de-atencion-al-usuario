@@ -45,9 +45,9 @@
         <div id="conversationsList" class="list-group list-group-flush hd-sidebar-conversation-list"></div>
       </div>
 
-      <div class="row g-4">
+      <div class="row justify-content-center">
         <!-- Ventana principal de chat -->
-        <div class="col-lg-8">
+        <div class="col-12 col-xl-10">
           <div class="card h-100 d-flex flex-column">
             <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
               <div>
@@ -90,35 +90,6 @@
                   Enviar
                 </button>
               </form>
-            </div>
-          </div>
-        </div>
-
-        <!-- Columna complementaria: Búsqueda inteligente -->
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-              <h2 class="h6 fw-bold mb-0">Búsqueda Inteligente (Local)</h2>
-            </div>
-            <div class="card-body">
-              <form id="quickSearchForm" class="input-group input-group-sm mb-3" novalidate>
-                <input
-                  type="text"
-                  id="quickSearchInput"
-                  class="form-control"
-                  placeholder="Ej. contraseña, factura..."
-                  minlength="2"
-                  required
-                />
-                <button id="quickSearchBtn" type="submit" class="btn btn-outline-primary">
-                  Buscar
-                </button>
-              </form>
-              <div id="searchResultsList" class="d-flex flex-column gap-2">
-                <p class="text-muted small mb-0">
-                  Consulta directamente la base de conocimiento mediante palabras clave y similitud TF-IDF.
-                </p>
-              </div>
             </div>
           </div>
         </div>

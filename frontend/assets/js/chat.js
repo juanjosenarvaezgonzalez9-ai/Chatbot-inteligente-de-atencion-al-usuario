@@ -424,28 +424,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  quickSearchForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const query = quickSearchInput.value.trim();
-    if (query.length < 2) {
-      showAlert("Ingresa al menos 2 caracteres para buscar.");
-      return;
-    }
+  if (quickSearchForm && quickSearchInput && quickSearchBtn && searchResultsList) {
+    quickSearchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = quickSearchInput.value.trim();
+      if (query.length < 2) {
+        showAlert("Ingresa al menos 2 caracteres para buscar.");
+        return;
+      }
 
-    hideAlert();
-    quickSearchBtn.disabled = true;
-    try {
-      const resp = await apiRequest(
-        `/chatbot/search?q=${encodeURIComponent(query)}&limit=5`,
-        { method: "GET" }
-      );
-      renderSearchResults(resp.data?.results || []);
-    } catch (error) {
-      showAlert(error.message);
-    } finally {
-      quickSearchBtn.disabled = false;
-    }
-  });
+      hideAlert();
+      quickSearchBtn.disabled = true;
+      try {
+        const resp = await apiRequest(
+          `/chatbot/search?q=${encodeURIComponent(query)}&limit=5`,
+          { method: "GET" }
+        );
+        renderSearchResults(resp.data?.results || []);
+      } catch (error) {
+        showAlert(error.message);
+      } finally {
+        quickSearchBtn.disabled = false;
+      }
+    });
+  }
 
   resetToNewConversation();
   await loadConversations();

@@ -28,57 +28,78 @@
     </nav>
 
     <main class="flex-grow-1">
-      <!-- 1. Hero principal con vista previa del chatbot -->
+      <!-- 1. Cómo funciona en 3 pasos (arriba como sección principal) -->
+      <section class="container py-5">
+        <div class="text-center mb-4">
+          <div class="hd-section-kicker mb-1">Flujo del sistema</div>
+          <h1 class="h3 fw-bold mb-2">¿Cómo funciona HelpDesk AI?</h1>
+          <p class="text-muted small mx-auto mb-0" style="max-width: 560px">
+            Desde la administración de preguntas frecuentes hasta el análisis de efectividad en el dashboard.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card hd-step-card h-100">
+              <div class="card-body p-4">
+                <span class="hd-step-num hd-mono mb-3">01</span>
+                <h2 class="h6 fw-bold mb-2">Organiza la Base de Conocimiento</h2>
+                <p class="text-muted small mb-0">
+                  El administrador crea categorías, preguntas principales, palabras clave,
+                  formulaciones alternativas y respuestas verificadas en SQLite.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card hd-step-card step-cobalt h-100">
+              <div class="card-body p-4">
+                <span class="hd-step-num hd-mono mb-3">02</span>
+                <h2 class="h6 fw-bold mb-2">Asistencia Inteligente con IA</h2>
+                <p class="text-muted small mb-0">
+                  Cada consulta se evalúa contra la base de conocimiento en español y se responde
+                  de forma natural con apoyo de Gemini y respaldo local TF-IDF.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card hd-step-card step-amber h-100">
+              <div class="card-body p-4">
+                <span class="hd-step-num hd-mono mb-3">03</span>
+                <h2 class="h6 fw-bold mb-2">Trazabilidad y Analítica Real</h2>
+                <p class="text-muted small mb-0">
+                  Cada sesión queda guardada en conversaciones y mensajes, alimentando métricas
+                  reales de tasa de acierto y preguntas más consultadas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Verificación de servidor y vista previa del producto -->
       <section class="hd-hero-dark py-5">
-        <div class="container py-lg-3">
+        <div class="container py-lg-2">
           <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-7">
-              <span class="hd-hero-pill mb-3">
-                <span class="hd-status-dot" aria-hidden="true"></span>
-                Motor Local TF-IDF &middot; Sin APIs externas de pago
-              </span>
-              <h1 class="hd-hero-title mb-3">
-                Atención al usuario
-                <span class="hd-gradient-text">inteligente, rápida y 100% local</span>
-              </h1>
-              <p class="hd-hero-subtitle mb-4" style="max-width: 600px">
-                HelpDesk AI resuelve dudas frecuentes al instante combinando normalización en español,
-                palabras clave y similitud coseno con Scikit-learn, con trazabilidad completa en SQLite.
-              </p>
-
-              <!-- Panel integrado de sesión y verificación de servidor -->
+              <!-- Panel de verificación de servidor -->
               <div id="sessionPanel" class="hd-session-bar">
-                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-                  <div class="flex-grow-1">
-                    <div class="small text-uppercase fw-bold text-info mb-1 hd-mono">
-                      Estado de sesión
-                    </div>
-                    <p id="sessionInfo" class="small text-light opacity-75 mb-3">
-                      No has iniciado sesión. Inicia sesión o regístrate para acceder al sistema.
-                    </p>
-                    <div id="sessionButtons" class="d-flex flex-wrap gap-2">
-                      <a href="/pages/auth.html" class="btn hd-btn-accent btn-sm">
-                        Iniciar sesión / Registrarse
-                      </a>
-                    </div>
-                  </div>
-
-                  <div class="border-start border-secondary border-opacity-25 ps-md-3 flex-grow-1">
-                    <div class="small text-uppercase fw-bold text-info mb-1 hd-mono">
-                      API Flask + SQLite
-                    </div>
-                    <p id="statusMessage" class="small text-light opacity-75 mb-3">
-                      Comprueba la conectividad en tiempo real con el servidor.
-                    </p>
-                    <button
-                      id="checkHealthBtn"
-                      type="button"
-                      class="btn btn-outline-light btn-sm"
-                    >
-                      Verificar conexión con el servidor
-                    </button>
-                  </div>
+                <div class="small text-uppercase fw-bold text-info mb-1 hd-mono">
+                  API Flask + SQLite
                 </div>
+                <p id="statusMessage" class="small text-light opacity-75 mb-3">
+                  Comprueba la conectividad en tiempo real con el servidor.
+                </p>
+                <button
+                  id="checkHealthBtn"
+                  type="button"
+                  class="btn btn-outline-light btn-sm"
+                >
+                  Verificar conexión con el servidor
+                </button>
                 <div id="healthResult" class="alert d-none mt-3 mb-0 py-2 small" role="alert"></div>
               </div>
             </div>
@@ -95,7 +116,7 @@
                   <span class="small text-light opacity-75 fw-semibold">
                     Simulación de consulta &middot; HelpDesk AI
                   </span>
-                  <span class="badge text-bg-success hd-mono">LOCAL</span>
+                  <span class="badge text-bg-success hd-mono">IA</span>
                 </div>
                 <div class="hd-preview-body">
                   <div class="hd-preview-msg-user">
@@ -122,14 +143,14 @@
         </div>
       </section>
 
-      <!-- 2. Banda de arquitectura y capacidades -->
+      <!-- 3. Banda de arquitectura y capacidades -->
       <section class="hd-stats-strip py-4">
         <div class="container">
           <div class="row g-3">
             <div class="col-6 col-lg-3">
               <div class="hd-stat-item">
-                <div class="h5 fw-bold mb-0 hd-mono">0 USD</div>
-                <div class="small text-muted">Sin APIs de IA de pago</div>
+                <div class="h5 fw-bold mb-0 hd-mono">Gemini + Local</div>
+                <div class="small text-muted">Asistente híbrido con respaldo</div>
               </div>
             </div>
             <div class="col-6 col-lg-3">
@@ -153,60 +174,6 @@
           </div>
         </div>
       </section>
-
-      <!-- 3. Cómo funciona en 3 pasos -->
-      <section class="container py-5">
-        <div class="text-center mb-4">
-          <div class="hd-section-kicker mb-1">Flujo del sistema</div>
-          <h2 class="h3 fw-bold mb-2">¿Cómo funciona HelpDesk AI?</h2>
-          <p class="text-muted small mx-auto mb-0" style="max-width: 560px">
-            Desde la administración de preguntas frecuentes hasta el análisis de efectividad en el dashboard.
-          </p>
-        </div>
-
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="card hd-step-card h-100">
-              <div class="card-body p-4">
-                <span class="hd-step-num hd-mono mb-3">01</span>
-                <h3 class="h6 fw-bold mb-2">Organiza la Base de Conocimiento</h3>
-                <p class="text-muted small mb-0">
-                  El administrador crea categorías, preguntas principales, palabras clave,
-                  formulaciones alternativas y respuestas verificadas en SQLite.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="card hd-step-card step-cobalt h-100">
-              <div class="card-body p-4">
-                <span class="hd-step-num hd-mono mb-3">02</span>
-                <h3 class="h6 fw-bold mb-2">Procesamiento Local Inteligente</h3>
-                <p class="text-muted small mb-0">
-                  Cada consulta se normaliza en español y se compara mediante palabras clave, TF-IDF
-                  y similitud coseno para entregar la mejor respuesta y su nivel de confianza.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="card hd-step-card step-amber h-100">
-              <div class="card-body p-4">
-                <span class="hd-step-num hd-mono mb-3">03</span>
-                <h3 class="h6 fw-bold mb-2">Trazabilidad y Analítica Real</h3>
-                <p class="text-muted small mb-0">
-                  Cada sesión queda guardada en conversaciones y mensajes, alimentando métricas
-                  reales de tasa de acierto y preguntas más consultadas.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. Accesos por módulo -->
     </main>
 
     <footer class="hd-footer-dark py-4 mt-auto">

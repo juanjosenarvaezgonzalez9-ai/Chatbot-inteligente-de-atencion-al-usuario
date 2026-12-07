@@ -102,12 +102,29 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
   const topContainer = document.getElementById(containerId);
   if (topContainer) {
     topContainer.replaceChildren();
-    if (activeKey === "home" && !user) {
-      const accountLink = document.createElement("a");
-      accountLink.href = "/pages/auth.html";
-      accountLink.className = "btn btn-primary btn-sm fw-semibold hd-nav-pill";
-      accountLink.textContent = "Acceder a mi cuenta";
-      topContainer.appendChild(accountLink);
+    if (activeKey === "home") {
+      if (!user) {
+        const accountLink = document.createElement("a");
+        accountLink.href = "/pages/auth.html";
+        accountLink.className = "btn btn-primary btn-sm fw-semibold hd-nav-pill";
+        accountLink.textContent = "Acceder a mi cuenta";
+        topContainer.appendChild(accountLink);
+      } else {
+        const statusChip = document.createElement("a");
+        statusChip.href = "/pages/chat.html";
+        statusChip.className = "badge hd-user-chip text-decoration-none d-inline-flex align-items-center gap-2";
+        statusChip.title = `Sesión activa como ${user.full_name} (${user.email})`;
+
+        const dot = document.createElement("span");
+        dot.className = "hd-status-dot";
+        dot.setAttribute("aria-hidden", "true");
+
+        const label = document.createElement("span");
+        label.textContent = `Sesión activa: ${user.full_name} · ${user.role}`;
+
+        statusChip.append(dot, label);
+        topContainer.appendChild(statusChip);
+      }
     }
   }
 
