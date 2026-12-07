@@ -308,3 +308,34 @@ def test_conversations_lifecycle_messages_and_user_isolation(
     assert send_after_close.status_code == 400
     assert client.get("/api/conversations?status=invalido", headers=user_headers).status_code == 400
     assert client.get("/api/conversations/99999", headers=user_headers).status_code == 404
+
+
+def test_chatbot_uses_gemini_response_when_available(
+    client, admin_headers, user_headers, monkeypatch
+):
+    """Si Gemini devuelve respuesta, el chatbot la persiste indicando response_source='gemini'."""
+    _seed_knowledge_base(client, admin_headers)
+    captured = {}
+
+    def fake_gemini(user_message, history=None, knowledge_context=None):
+        captured["user_message"] = user_message
+        captured["history"] = history
+        captured["knowledge_context"] = knowledge_context
+        return "¡Hola! Soy HelpDesk AI con Gemini. ¿En qué puedo ayudarte hoy?"
+
+    monkeypatch.setattr(
+        "app.services.chatbot_service.generate_gemini_response",
+        fake_gemini,
+    )
+
+    resp = client.post(
+        "/api/chatbot/ask",
+        headers=user_headers,
+        json={"message": "hols"},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()["data"]
+    assert data["response_source"] == "gemini"
+    assert "Gemini" in data["bot_message"]["content"]
+    assert captured["user_message"] == "hols"
+    assert len(captured["knowledge_context"]) >= 2

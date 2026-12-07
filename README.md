@@ -94,9 +94,19 @@ HELPDESK_AI/
    ```
    *(También admite argumentos: `python backend/create_admin.py --name "Admin" --email "admin@ejemplo.com"`).*
 
-2. **Iniciar el servidor Flask:**
+2. **Cargar base de conocimiento de demostración (opcional, idempotente):**
    ```powershell
+   python backend/seed_demo.py
+   ```
+   *(Inserta 4 categorías, 8 preguntas frecuentes, 16 preguntas alternativas y 8 respuestas sin duplicar si se vuelve a ejecutar).*
+
+3. **Iniciar el servidor Flask (desarrollo) o Waitress (producción local WSGI):**
+   ```powershell
+   # Modo desarrollo
    python backend/run.py
+
+   # Modo servidor WSGI de producción (Waitress)
+   python backend/wsgi.py
    ```
 
 Luego abre tu navegador en:
@@ -131,6 +141,19 @@ Consulta la especificación detallada con cuerpos JSON, parámetros y respuestas
 ```powershell
 pytest -v
 ```
+
+---
+
+## Documentación técnica del proyecto
+
+- [`docs/arquitectura.md`](docs/arquitectura.md) — Arquitectura modular, roles, motor local TF-IDF y plan de 4 semanas.
+- [`docs/srs.md`](docs/srs.md) — Especificación de Requisitos de Software (funcionales y no funcionales).
+- [`docs/product-backlog.md`](docs/product-backlog.md) — Épicas, historias de usuario, sprints y Definition of Done.
+- [`docs/mer.dbml`](docs/mer.dbml) — Modelo Entidad-Relación de las 7 tablas en SQLite.
+- [`docs/endpoints.md`](docs/endpoints.md) — Documentación detallada de todos los endpoints REST.
+- [`docs/pruebas-y-usabilidad.md`](docs/pruebas-y-usabilidad.md) — Estrategia de pruebas, auditoría de usabilidad y correcciones.
+- [`docs/despliegue.md`](docs/despliegue.md) — Guía de despliegue con Waitress (Windows/local) y Gunicorn (Linux/PaaS).
+- [`docs/sustentacion.md`](docs/sustentacion.md) — Guion y puntos clave para la sustentación académica del MVP.
 
 ---
 

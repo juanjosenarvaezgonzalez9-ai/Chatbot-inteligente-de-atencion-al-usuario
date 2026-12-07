@@ -12,126 +12,170 @@
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
   </head>
-  <body class="bg-light d-flex flex-column min-vh-100">
+  <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
         <a class="navbar-brand fw-semibold" href="/">HelpDesk AI</a>
         <div class="ms-auto">
-          <a href="/" class="btn btn-outline-light btn-sm">Volver al inicio</a>
+          <a href="/" class="btn btn-outline-light btn-sm hd-nav-pill">Volver al inicio</a>
         </div>
       </div>
     </nav>
 
-    <main class="container my-5 flex-grow-1">
-      <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-5">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-              <h1 class="h4 fw-bold text-center mb-2">Acceso a HelpDesk AI</h1>
-              <p class="text-muted text-center small mb-4">
-                Inicia sesión con tu cuenta o regístrate como nuevo usuario.
-              </p>
+    <main class="container my-4 my-lg-5 flex-grow-1 d-flex align-items-center">
+      <div class="row justify-content-center w-100 mx-0">
+        <div class="col-lg-10 col-xl-9 px-0">
+          <div class="card hd-auth-split">
+            <div class="row g-0">
+              <!-- Panel de marca izquierdo -->
+              <div class="col-lg-5 hd-auth-brand-panel p-4 p-md-5 d-none d-lg-flex flex-column justify-content-between">
+                <div>
+                  <span class="hd-hero-pill mb-4">
+                    <span class="hd-status-dot" aria-hidden="true"></span>
+                    Autenticación JWT
+                  </span>
+                  <h2 class="h3 fw-bold text-white mb-3">
+                    Tu centro de atención inteligente local
+                  </h2>
+                  <p class="small text-light opacity-75 mb-4">
+                    Accede como usuario para consultar al chatbot y revisar tu historial, o como
+                    administrador para gestionar la base de conocimiento y métricas.
+                  </p>
 
-              <div id="authAlert" class="alert d-none" role="alert"></div>
-
-              <ul class="nav nav-pills nav-fill mb-4" id="authTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                  <button
-                    class="nav-link active"
-                    id="login-tab"
-                    data-bs-toggle="pill"
-                    data-bs-target="#loginPane"
-                    type="button"
-                    role="tab"
-                  >
-                    Iniciar sesión
-                  </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                  <button
-                    class="nav-link"
-                    id="register-tab"
-                    data-bs-toggle="pill"
-                    data-bs-target="#registerPane"
-                    type="button"
-                    role="tab"
-                  >
-                    Registrarse
-                  </button>
-                </li>
-              </ul>
-
-              <div class="tab-content">
-                <div class="tab-pane fade show active" id="loginPane" role="tabpanel">
-                  <form id="loginForm" novalidate>
-                    <div class="mb-3">
-                      <label for="loginEmail" class="form-label">Correo electrónico</label>
-                      <input
-                        type="email"
-                        class="form-control"
-                        id="loginEmail"
-                        placeholder="usuario@ejemplo.com"
-                        required
-                      />
-                    </div>
-                    <div class="mb-4">
-                      <label for="loginPassword" class="form-label">Contraseña</label>
-                      <input
-                        type="password"
-                        class="form-control"
-                        id="loginPassword"
-                        placeholder="Ingresa tu contraseña"
-                        required
-                      />
-                    </div>
-                    <button id="loginSubmitBtn" type="submit" class="btn btn-primary w-100">
-                      Ingresar
-                    </button>
-                  </form>
+                  <ul class="list-unstyled d-flex flex-column gap-2 small text-light opacity-75 mb-0">
+                    <li>&#10003; Contraseñas protegidas con hashing seguro</li>
+                    <li>&#10003; Búsqueda TF-IDF y similitud coseno en español</li>
+                    <li>&#10003; Conversaciones persistidas en SQLite</li>
+                    <li>&#10003; Control de permisos por rol</li>
+                  </ul>
                 </div>
 
-                <div class="tab-pane fade" id="registerPane" role="tabpanel">
-                  <form id="registerForm" novalidate>
-                    <div class="mb-3">
-                      <label for="registerName" class="form-label">Nombre completo</label>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="registerName"
-                        placeholder="Ej. Ana María Gómez"
-                        minlength="2"
-                        maxlength="120"
-                        required
-                      />
-                    </div>
-                    <div class="mb-3">
-                      <label for="registerEmail" class="form-label">Correo electrónico</label>
-                      <input
-                        type="email"
-                        class="form-control"
-                        id="registerEmail"
-                        placeholder="ana@ejemplo.com"
-                        required
-                      />
-                    </div>
-                    <div class="mb-4">
-                      <label for="registerPassword" class="form-label">Contraseña</label>
-                      <input
-                        type="password"
-                        class="form-control"
-                        id="registerPassword"
-                        placeholder="Mínimo 8 caracteres, letras y números"
-                        minlength="8"
-                        required
-                      />
-                      <div class="form-text">
-                        Debe tener al menos 8 caracteres e incluir letras y números.
-                      </div>
-                    </div>
-                    <button id="registerSubmitBtn" type="submit" class="btn btn-success w-100">
-                      Crear cuenta
+                <div class="pt-4 border-top border-secondary border-opacity-25 small text-secondary">
+                  HelpDesk AI &middot; 100% sin APIs externas de pago
+                </div>
+              </div>
+
+              <!-- Formulario derecho -->
+              <div class="col-lg-7 p-4 p-md-5 bg-white">
+                <div class="mb-4">
+                  <span class="hd-pill-badge mb-2">Acceso a la plataforma</span>
+                  <h1 class="h4 fw-bold mb-1">Bienvenido a HelpDesk AI</h1>
+                  <p class="text-muted small mb-0">
+                    Inicia sesión con tu cuenta o regístrate como nuevo usuario.
+                  </p>
+                </div>
+
+                <div id="authAlert" class="alert d-none" role="alert"></div>
+
+                <ul class="nav nav-pills nav-fill hd-auth-tabs mb-4" id="authTabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button
+                      class="nav-link active"
+                      id="login-tab"
+                      data-bs-toggle="pill"
+                      data-bs-target="#loginPane"
+                      type="button"
+                      role="tab"
+                    >
+                      Iniciar sesión
                     </button>
-                  </form>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button
+                      class="nav-link"
+                      id="register-tab"
+                      data-bs-toggle="pill"
+                      data-bs-target="#registerPane"
+                      type="button"
+                      role="tab"
+                    >
+                      Registrarse
+                    </button>
+                  </li>
+                </ul>
+
+                <div class="tab-content">
+                  <div class="tab-pane fade show active" id="loginPane" role="tabpanel">
+                    <form id="loginForm" novalidate>
+                      <div class="mb-3">
+                        <label for="loginEmail" class="form-label fw-semibold small">
+                          Correo electrónico
+                        </label>
+                        <input
+                          type="email"
+                          class="form-control"
+                          id="loginEmail"
+                          placeholder="usuario@ejemplo.com"
+                          required
+                        />
+                      </div>
+                      <div class="mb-4">
+                        <label for="loginPassword" class="form-label fw-semibold small">
+                          Contraseña
+                        </label>
+                        <input
+                          type="password"
+                          class="form-control"
+                          id="loginPassword"
+                          placeholder="Ingresa tu contraseña"
+                          required
+                        />
+                      </div>
+                      <button id="loginSubmitBtn" type="submit" class="btn btn-primary w-100 py-2">
+                        Ingresar
+                      </button>
+                    </form>
+                  </div>
+
+                  <div class="tab-pane fade" id="registerPane" role="tabpanel">
+                    <form id="registerForm" novalidate>
+                      <div class="mb-3">
+                        <label for="registerName" class="form-label fw-semibold small">
+                          Nombre completo
+                        </label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="registerName"
+                          placeholder="Ej. Ana María Gómez"
+                          minlength="2"
+                          maxlength="120"
+                          required
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="registerEmail" class="form-label fw-semibold small">
+                          Correo electrónico
+                        </label>
+                        <input
+                          type="email"
+                          class="form-control"
+                          id="registerEmail"
+                          placeholder="ana@ejemplo.com"
+                          required
+                        />
+                      </div>
+                      <div class="mb-4">
+                        <label for="registerPassword" class="form-label fw-semibold small">
+                          Contraseña
+                        </label>
+                        <input
+                          type="password"
+                          class="form-control"
+                          id="registerPassword"
+                          placeholder="Mínimo 8 caracteres, letras y números"
+                          minlength="8"
+                          required
+                        />
+                        <div class="form-text">
+                          Debe tener al menos 8 caracteres e incluir letras y números.
+                        </div>
+                      </div>
+                      <button id="registerSubmitBtn" type="submit" class="btn btn-success w-100 py-2">
+                        Crear cuenta
+                      </button>
+                    </form>
+                  </div>
                 </div>
               </div>
             </div>

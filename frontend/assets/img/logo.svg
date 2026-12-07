@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="hdBg" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="48%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="hdInner" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="hdSpark" x1="42" y1="34" x2="86" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <linearGradient id="hdRing" x1="22" y1="24" x2="106" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="55%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <filter id="hdGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Base squircle with vibrant gradient -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#hdBg)"/>
+  <!-- Deep dark glass core for contrast -->
+  <rect x="12" y="12" width="104" height="104" rx="25" fill="url(#hdInner)" stroke="url(#hdRing)" stroke-width="2.5"/>
+
+  <!-- Top glossy highlight -->
+  <path d="M36 16H92C102 16 110 24 110 34V38C92 26 44 26 18 38V34C18 24 26 16 36 16Z" fill="#FFFFFF" fill-opacity="0.12"/>
+
+  <!-- Stylized HelpDesk headset arc -->
+  <path d="M29 63C29 43.67 44.67 28 64 28C83.33 28 99 43.67 99 63" stroke="url(#hdRing)" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Left & right headset earcups -->
+  <rect x="21" y="57" width="13" height="24" rx="6.5" fill="url(#hdRing)"/>
+  <rect x="94" y="57" width="13" height="24" rx="6.5" fill="url(#hdRing)"/>
+
+  <!-- Chat bubble core -->
+  <path d="M40 48C40 43.58 43.58 40 48 40H80C84.42 40 88 43.58 88 48V74C88 78.42 84.42 82 80 82H62L49 94V82H48C43.58 82 40 78.42 40 74V48Z" fill="#0B1120" fill-opacity="0.82" stroke="url(#hdRing)" stroke-width="3"/>
+
+  <!-- Glowing 4-point AI spark inside chat bubble -->
+  <g filter="url(#hdGlow)">
+    <path d="M64 46L67.8 57.2L79 61L67.8 64.8L64 76L60.2 64.8L49 61L60.2 57.2L64 46Z" fill="url(#hdSpark)"/>
+    <circle cx="77" cy="49" r="3" fill="#67E8F9"/>
+    <circle cx="51" cy="72" r="2.2" fill="#C4B5FD"/>
+  </g>
+
+  <!-- Mic boom accent -->
+  <path d="M99 80C99 91 90 98 76 98H68" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="65" cy="98" r="4" fill="#67E8F9"/>
+</svg>

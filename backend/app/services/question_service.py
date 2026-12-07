@@ -148,7 +148,8 @@ def update_question(question_id: int, data: dict) -> Question:
     target_category_id = question.category_id
     if "category_id" in data:
         target_category_id = validate_positive_int(data.get("category_id"), "category_id")
-        _get_active_category_or_error(target_category_id)
+        if target_category_id != question.category_id:
+            _get_active_category_or_error(target_category_id)
 
     target_title = question.title
     if "title" in data:

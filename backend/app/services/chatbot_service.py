@@ -23,6 +23,7 @@ from app.models import (
     User,
 )
 from app.services.conversation_service import get_conversation_by_id
+from app.services.gemini_service import generate_gemini_response
 from app.utils.errors import APIError
 from app.utils.validators import validate_positive_int, validate_required_text
 
@@ -188,8 +189,23 @@ def _compute_keyword_score(norm_query: str, norm_keywords: list[str]) -> float:
     return min(1.0, matches / denominator)
 
 
+def _vectorize_cosine_similarities(
+    corpus: list[str],
+    tok_query: str,
+    **vectorizer_kwargs,
+) -> list[float]:
+    """Calcula similitudes coseno TF-IDF por documento manejando vocabulario vacío."""
+    try:
+        vectorizer = TfidfVectorizer(**vectorizer_kwargs)
+        matrix = vectorizer.fit_transform([*corpus, tok_query])
+    except ValueError:
+        return [0.0] * len(corpus)
+
+    return [float(score) for score in cosine_similarity(matrix[-1], matrix[:-1])[0]]
+
+
 def _compute_tfidf_scores(tok_query: str, candidates: list[dict]) -> list[float]:
-    """Calcula la similitud coseno TF-IDF máxima por cada pregunta candidata."""
+    """Calcula la similitud TF-IDF combinando palabras y subcadenas char_wb."""
     corpus: list[str] = []
     doc_owner: list[int] = []
 
@@ -202,18 +218,21 @@ def _compute_tfidf_scores(tok_query: str, candidates: list[dict]) -> list[float]
     if not corpus or not tok_query:
         return best_scores
 
-    try:
-        vectorizer = TfidfVectorizer(ngram_range=(1, 2))
-        matrix = vectorizer.fit_transform([*corpus, tok_query])
-    except ValueError:
-        return best_scores
+    word_sims = _vectorize_cosine_similarities(corpus, tok_query, ngram_range=(1, 2))
+    char_sims = _vectorize_cosine_similarities(
+        corpus,
+        tok_query,
+        analyzer="char_wb",
+        ngram_range=(3, 5),
+    )
 
-    similarities = cosine_similarity(matrix[-1], matrix[:-1])[0]
-    for doc_idx, sim in enumerate(similarities):
+    for doc_idx in range(len(corpus)):
         owner_idx = doc_owner[doc_idx]
-        score_val = float(sim)
-        if score_val > best_scores[owner_idx]:
-            best_scores[owner_idx] = score_val
+        word_score = word_sims[doc_idx]
+        char_score = char_sims[doc_idx]
+        blended = max(word_score, 0.55 * word_score + 0.45 * char_score)
+        if blended > best_scores[owner_idx]:
+            best_scores[owner_idx] = blended
 
     return best_scores
 
@@ -378,6 +397,11 @@ def ask_chatbot(acting_user: User, data: dict) -> dict:
         db.session.add(conversation)
         db.session.flush()
 
+    recent_history = [
+        {"sender_type": msg.sender_type, "content": msg.content}
+        for msg in conversation.messages[-10:]
+    ]
+
     user_message = Message(
         conversation_id=conversation.id,
         sender_type=SENDER_USER,
@@ -386,17 +410,41 @@ def ask_chatbot(acting_user: User, data: dict) -> dict:
     db.session.add(user_message)
 
     evaluation = evaluate_query(message_text)
+    knowledge_context = [
+        {
+            "title": item["question"].title,
+            "category_name": (
+                item["question"].category.name if item["question"].category else None
+            ),
+            "answer": item["answer"].content,
+        }
+        for item in evaluation["ranked"][:5]
+    ]
+
+    gemini_reply = generate_gemini_response(
+        user_message=message_text,
+        history=recent_history,
+        knowledge_context=knowledge_context,
+    )
+
     if evaluation["matched"]:
         best = evaluation["best"]
-        bot_content = best["answer"].content
         matched_question = best["question"]
         matched_question_id = matched_question.id
         confidence_score = best["confidence_score"]
+        local_content = best["answer"].content
     else:
         matched_question = None
         matched_question_id = None
         confidence_score = evaluation["confidence_score"]
-        bot_content = FALLBACK_MESSAGE
+        local_content = FALLBACK_MESSAGE
+
+    if gemini_reply:
+        bot_content = gemini_reply
+        response_source = "gemini"
+    else:
+        bot_content = local_content
+        response_source = "local"
 
     bot_message = Message(
         conversation_id=conversation.id,
@@ -414,6 +462,7 @@ def ask_chatbot(acting_user: User, data: dict) -> dict:
         "bot_message": bot_message.to_dict(),
         "matched": evaluation["matched"],
         "confidence_score": confidence_score,
+        "response_source": response_source,
         "matched_question": (
             {
                 "id": matched_question.id,

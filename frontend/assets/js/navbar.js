@@ -11,17 +11,24 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
   container.replaceChildren();
 
   if (!user) {
+    if (typeof createThemeToggleButton === "function") {
+      container.appendChild(createThemeToggleButton());
+    }
     const loginLink = document.createElement("a");
     loginLink.href = "/pages/auth.html";
-    loginLink.className = "btn btn-light btn-sm text-primary fw-semibold";
+    loginLink.className = "btn btn-light btn-sm text-primary fw-semibold hd-nav-pill";
     loginLink.textContent = "Iniciar sesión";
     container.appendChild(loginLink);
     return;
   }
 
+  if (typeof createThemeToggleButton === "function") {
+    container.appendChild(createThemeToggleButton());
+  }
+
   const userBadge = document.createElement("span");
-  userBadge.className = "badge text-bg-light text-primary";
-  userBadge.textContent = `${user.full_name} (${user.role})`;
+  userBadge.className = "badge hd-user-chip";
+  userBadge.textContent = `${user.full_name} · ${user.role}`;
   container.appendChild(userBadge);
 
   const navItems = [
@@ -41,15 +48,15 @@ function renderAdminNav(containerId, activeKey, user, onLogout = null) {
     link.href = item.href;
     link.className =
       activeKey === item.key
-        ? "btn btn-light btn-sm text-primary fw-semibold"
-        : "btn btn-outline-light btn-sm";
+        ? "btn btn-light btn-sm text-primary fw-semibold hd-nav-pill"
+        : "btn btn-outline-light btn-sm hd-nav-pill";
     link.textContent = item.label;
     container.appendChild(link);
   });
 
   const logoutBtn = document.createElement("button");
   logoutBtn.type = "button";
-  logoutBtn.className = "btn btn-outline-light btn-sm";
+  logoutBtn.className = "btn btn-outline-light btn-sm hd-nav-pill";
   logoutBtn.textContent = "Cerrar sesión";
   logoutBtn.addEventListener("click", () => {
     clearSession();

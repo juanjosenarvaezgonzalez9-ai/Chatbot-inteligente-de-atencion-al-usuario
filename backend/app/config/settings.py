@@ -21,6 +21,14 @@ class BaseConfig:
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
     CHATBOT_CONFIDENCE_THRESHOLD = float(os.getenv("CHATBOT_CONFIDENCE_THRESHOLD", "0.25"))
     CHATBOT_SUGGESTION_THRESHOLD = float(os.getenv("CHATBOT_SUGGESTION_THRESHOLD", "0.10"))
+    GEMINI_ENABLED = os.getenv("GEMINI_ENABLED", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 
 class DevelopmentConfig(BaseConfig):
@@ -40,6 +48,8 @@ class TestingConfig(BaseConfig):
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     JWT_SECRET_KEY = "test-jwt-secret-key-helpdesk-ai-2026"
+    GEMINI_ENABLED = False
+    GEMINI_API_KEY = ""
 
 
 class ProductionConfig(BaseConfig):

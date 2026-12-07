@@ -5,6 +5,73 @@
 const API_BASE_URL = "/api";
 const TOKEN_STORAGE_KEY = "helpdesk_token";
 const USER_STORAGE_KEY = "helpdesk_user";
+const THEME_STORAGE_KEY = "helpdesk_theme";
+
+function getTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === "dark" ? "dark" : "light";
+}
+
+function updateThemeButtons(theme) {
+  const isDark = theme === "dark";
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.textContent = isDark ? "☀ Fondo blanco" : "🌙 Fondo negro";
+    btn.setAttribute(
+      "aria-label",
+      isDark ? "Cambiar a fondo blanco" : "Cambiar a fondo negro"
+    );
+    btn.title = isDark ? "Cambiar a fondo blanco" : "Cambiar a fondo negro";
+  });
+}
+
+function applyTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", normalized);
+  document.documentElement.setAttribute("data-bs-theme", normalized);
+  localStorage.setItem(THEME_STORAGE_KEY, normalized);
+  updateThemeButtons(normalized);
+}
+
+function toggleTheme() {
+  applyTheme(getTheme() === "dark" ? "light" : "dark");
+}
+
+function createThemeToggleButton() {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-sm hd-theme-toggle";
+  btn.setAttribute("data-theme-toggle", "true");
+  btn.addEventListener("click", toggleTheme);
+  const isDark = getTheme() === "dark";
+  btn.textContent = isDark ? "☀ Fondo blanco" : "🌙 Fondo negro";
+  btn.setAttribute(
+    "aria-label",
+    isDark ? "Cambiar a fondo blanco" : "Cambiar a fondo negro"
+  );
+  return btn;
+}
+
+function ensureBrandFavicon() {
+  if (!document.querySelector('link[rel="icon"]')) {
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    link.href = "/assets/img/logo.svg";
+    document.head.appendChild(link);
+  }
+}
+
+applyTheme(getTheme());
+
+document.addEventListener("DOMContentLoaded", () => {
+  ensureBrandFavicon();
+  const navRight = document.querySelector(".navbar .ms-auto");
+  if (navRight && !navRight.querySelector("[data-theme-toggle]")) {
+    navRight.classList.add("d-flex", "flex-wrap", "align-items-center", "gap-2");
+    navRight.prepend(createThemeToggleButton());
+  }
+  updateThemeButtons(getTheme());
+});
 
 function saveSession(token, user) {
   localStorage.setItem(TOKEN_STORAGE_KEY, token);

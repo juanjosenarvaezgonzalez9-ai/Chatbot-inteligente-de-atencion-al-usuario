@@ -123,11 +123,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     questionCategoryInput.appendChild(placeholder);
 
     categoriesCache
-      .filter((cat) => cat.is_active)
+      .filter((cat) => cat.is_active || String(cat.id) === String(selectedId))
       .forEach((cat) => {
         const opt = document.createElement("option");
         opt.value = String(cat.id);
-        opt.textContent = cat.name;
+        opt.textContent = cat.is_active ? cat.name : `${cat.name} (Inactiva — actual)`;
         questionCategoryInput.appendChild(opt);
       });
 

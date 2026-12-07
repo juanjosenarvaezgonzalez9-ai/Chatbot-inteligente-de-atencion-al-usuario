@@ -78,11 +78,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const text = document.createElement("p");
     text.className = "mb-1";
     text.textContent =
-      "¡Hola! Soy el asistente de HelpDesk AI. Escribe tu consulta para buscar una respuesta en la base de conocimiento local.";
+      "Soy el asistente de HelpDesk AI. Escribe tu consulta y te ayudaré de inmediato.";
 
     const meta = document.createElement("div");
     meta.className = "small text-muted";
-    meta.textContent = "HelpDesk AI · Motor local TF-IDF";
+    meta.textContent = "HelpDesk AI · Asistente inteligente con Gemini";
 
     bubble.append(text, meta);
     chatMessagesBox.appendChild(bubble);

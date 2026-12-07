@@ -22,8 +22,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       sessionButtons.replaceChildren();
       const authLink = document.createElement("a");
       authLink.href = "/pages/auth.html";
-      authLink.className = "btn btn-outline-primary btn-sm";
-      authLink.textContent = "Ir a iniciar sesión / registrarse";
+      authLink.className = "btn hd-btn-accent btn-sm";
+      authLink.textContent = "Iniciar sesión / Registrarse";
       sessionButtons.appendChild(authLink);
     }
   }
@@ -40,39 +40,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const chatBtn = document.createElement("a");
       chatBtn.href = "/pages/chat.html";
-      chatBtn.className = "btn btn-primary btn-sm";
+      chatBtn.className = "btn hd-btn-accent btn-sm";
       chatBtn.textContent = "Abrir Chatbot";
       sessionButtons.appendChild(chatBtn);
 
       if (user.role === "administrador") {
         const dashboardBtn = document.createElement("a");
         dashboardBtn.href = "/pages/dashboard.html";
-        dashboardBtn.className = "btn btn-outline-primary btn-sm";
+        dashboardBtn.className = "btn btn-light btn-sm text-primary fw-semibold";
         dashboardBtn.textContent = "Abrir Dashboard";
         sessionButtons.appendChild(dashboardBtn);
 
         const knowledgeBtn = document.createElement("a");
         knowledgeBtn.href = "/pages/knowledge.html";
-        knowledgeBtn.className = "btn btn-outline-primary btn-sm";
-        knowledgeBtn.textContent = "Abrir base de conocimiento";
+        knowledgeBtn.className = "btn btn-outline-light btn-sm";
+        knowledgeBtn.textContent = "Base de Conocimiento";
         sessionButtons.appendChild(knowledgeBtn);
 
         const categoriesBtn = document.createElement("a");
         categoriesBtn.href = "/pages/categories.html";
-        categoriesBtn.className = "btn btn-outline-primary btn-sm";
-        categoriesBtn.textContent = "Abrir gestión de categorías";
+        categoriesBtn.className = "btn btn-outline-light btn-sm";
+        categoriesBtn.textContent = "Categorías";
         sessionButtons.appendChild(categoriesBtn);
 
         const manageBtn = document.createElement("a");
         manageBtn.href = "/pages/users.html";
-        manageBtn.className = "btn btn-outline-primary btn-sm";
-        manageBtn.textContent = "Abrir gestión de usuarios";
+        manageBtn.className = "btn btn-outline-light btn-sm";
+        manageBtn.textContent = "Usuarios";
         sessionButtons.appendChild(manageBtn);
       }
 
       const logoutBtn = document.createElement("button");
       logoutBtn.type = "button";
-      logoutBtn.className = "btn btn-outline-danger btn-sm";
+      logoutBtn.className = "btn btn-outline-light btn-sm";
       logoutBtn.textContent = "Cerrar sesión";
       logoutBtn.addEventListener("click", () => {
         clearSession();
