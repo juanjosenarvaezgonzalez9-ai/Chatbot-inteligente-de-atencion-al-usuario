@@ -683,6 +683,18 @@ footer {
   color: #0f172a !important;
 }
 
+[data-theme="light"] .navbar .btn-outline-light {
+  color: var(--hd-primary);
+  border-color: rgba(37, 99, 235, 0.35);
+  background: rgba(37, 99, 235, 0.06);
+}
+
+[data-theme="light"] .navbar .btn-outline-light:hover {
+  background: var(--hd-primary);
+  border-color: var(--hd-primary);
+  color: #ffffff;
+}
+
 [data-theme="light"] .hd-menu-trigger {
   background: rgba(15, 23, 42, 0.05);
   border-color: rgba(15, 23, 42, 0.14);

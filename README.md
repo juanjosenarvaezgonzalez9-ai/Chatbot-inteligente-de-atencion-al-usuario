@@ -13,7 +13,7 @@ El motor conversacional combina respuestas naturales con **Google Gemini** apoya
 - **Seguridad:** JWT, hashing `werkzeug.security`, RBAC (`administrador` / `usuario`) y filtro de seguridad IA (`safety_service.py`)
 - **Base de datos:** SQLite (7 tablas relacionales)
 - **Frontend:** HTML5, CSS3 (temas claro y oscuro difuminados), JavaScript (ES6+), Bootstrap 5, menú lateral con historial y panel `⚙ Configuración`
-- **Pruebas:** pytest (`38` pruebas automatizadas)
+- **Pruebas:** pytest (`39` pruebas automatizadas)
 - **Control de versiones:** Git (`main` y `develop`)
 
 ---
