@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    container_name: helpdesk-ai
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/instance:/app/backend/instance
+    restart: unless-stopped
